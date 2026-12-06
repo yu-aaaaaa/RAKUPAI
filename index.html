@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>ラクパイ 落ちもの麻雀</title>
+<!-- オンラインランキングの保存先（Firebase Realtime Database のURL）。空ならランキングは無効 -->
+<meta name="rakupai-ranking" content="">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 40%27%3E%3Crect x=%272%27 y=%272%27 width=%2728%27 height=%2736%27 rx=%275%27 fill=%27%23fffdf5%27 stroke=%27%231aa982%27 stroke-width=%273%27/%3E%3Ctext x=%2716%27 y=%2729%27 font-size=%2722%27 text-anchor=%27middle%27 fill=%27%23d83a2a%27 font-weight=%27900%27%3E%E4%B8%AD%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;900&family=Shippori+Mincho+B1:wght@800&display=swap" rel="stylesheet">
 <style>
@@ -59,8 +62,8 @@ html,body{margin:0;height:100%;color:var(--ink);font:15px/1.4 "Zen Maru Gothic",
 button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 .top,.nextrow,.river{transition:opacity .25s,filter .25s}
 .app.sel .top,.app.sel .nextrow,.app.sel .river{opacity:.35;filter:brightness(.6)}
-.ov{position:absolute;inset:0;border-radius:11px;overflow:auto;background:#04120dE8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;z-index:3}
-.ov[hidden],.ov ul[hidden]{display:none}
+.ov{position:absolute;inset:0;border-radius:11px;overflow:auto;background:#04120dE8;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:16px;text-align:center;z-index:3}
+.ov>:first-child{margin-top:auto}.ov>:last-child{margin-bottom:auto}.ov[hidden],.ov ul[hidden]{display:none}
 .ov h2{margin:0;font:800 34px/1.1 "Shippori Mincho B1",serif}
 .ov h2 b{color:var(--red)}
 .ov p{margin:0;font-size:13px;color:var(--mute);max-width:30em}
@@ -103,6 +106,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 .hb .card{background:#ffffff0a;border:1px solid #ffffff14;border-radius:10px;padding:8px 10px;margin:6px 0}
 .hb .nm{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.hb .nm b{font:800 17px "Shippori Mincho B1",serif}.hb .nm i{font-style:normal;color:var(--mute);font-size:12px}.hb .nm span{margin-left:auto;color:var(--gold);font-weight:900;white-space:nowrap}
 .hb .ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}.hb .ex div{display:flex}.hb img{width:24px;height:30px;display:block}
+.hb .dg{display:grid;gap:1px;margin-top:6px}.hb .dg i{display:block;width:24px;height:30px}.hb .dg i.cc{border:1px dashed #ff8fd0;border-radius:4px}
 .hb table{border-collapse:collapse;width:100%;font-size:14px}.hb td{padding:5px 6px;border-bottom:1px solid #ffffff14}.hb td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hb .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0}.hb .row em{font-style:normal;width:6.2em;color:var(--mute);font-size:12px;white-space:nowrap}
 @media(max-width:440px){.brand{display:none}}
@@ -117,6 +121,11 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 @keyframes ann{from{opacity:0;transform:translateY(-12px) scale(.8)}12%{opacity:1;transform:none}85%{opacity:1}to{opacity:0}}
 .tsu.hot{background:linear-gradient(#ffcf5a,#e2533a);animation:glow .7s ease-in-out infinite}
 .meta{font-size:13px;color:var(--gold)}
+.res{width:100%;max-width:320px;background:#ffffff0a;border:1px solid #f2c14e55;border-radius:12px;padding:8px 12px;text-align:left;font-size:13px}.res[hidden]{display:none}
+.res h3{margin:0 0 4px;font:800 18px "Shippori Mincho B1",serif;color:var(--gold);text-align:center}.res table{width:100%;border-collapse:collapse}.res td{padding:2px 0;border-bottom:1px solid #ffffff10}.res td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.res .ykc{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.res .ykc span{padding:2px 8px;border-radius:10px;background:#f2c14e22;color:#ffe9b0;font-size:12px}.res p{margin:6px 0;color:var(--mute)}
+.res .rkl{margin-top:6px}.res .rkl b{color:var(--gold)}.res .bar{height:8px;border-radius:4px;background:#ffffff14;overflow:hidden;margin:4px 0}.res .bar i{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#ffe9a0)}
+#resRank{color:#9fe0ff;font-size:12px;text-align:center}
 .ovb{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .hb .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
 .hb .zk{border:1px solid #ffffff18;border-radius:8px;padding:6px 8px;background:#ffffff06}.hb .zk b{display:block;font:800 15px "Shippori Mincho B1",serif}.hb .zk small{color:var(--mute);font-size:12px}
@@ -154,6 +163,16 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 @keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
 .hb .tutcard{display:flex;align-items:center;gap:8px;background:#f2c14e14;border:1px solid #f2c14e66;border-radius:12px;padding:6px 10px;margin:8px 0}
 .hb .tutcard svg{width:64px;height:76px;flex:none}.hb .tutcard b{display:block;font:800 16px "Shippori Mincho B1",serif;color:var(--gold)}.hb .tutcard small{display:block;color:var(--mute);font-size:12px;margin-bottom:6px}.hb .tutcard .big{min-height:40px;font-size:15px;padding:0 18px}
+
+.opp{display:none}.app.vs .wrap{justify-content:flex-start;gap:6px;align-items:flex-start}.app.vs .opp{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;max-width:130px;height:100%;overflow:hidden}
+.op .frame{padding:3px;border-radius:6px}.op canvas{display:block;border-radius:3px}.op .on{display:flex;justify-content:space-between;gap:4px;font-size:11px;line-height:1.3}.op .on b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.op .on span{color:var(--gold)}.op.dead{opacity:.6}
+.vsb{border-color:#ff8a8a;color:#ffd0d0}
+.vsP .hb{display:flex;flex-direction:column;gap:10px;align-items:stretch}.vsP input{min-height:42px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff10;color:var(--ink);font:inherit;font-size:16px;padding:0 12px;width:100%}
+.vsl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.vsj{display:flex;gap:8px;margin-top:10px}.vsj input{flex:1;text-transform:uppercase;letter-spacing:.2em;font-weight:900}
+.vsc{text-align:center;font-size:14px}.vsc b{display:block;font:900 40px/1.2 "Zen Maru Gothic";letter-spacing:.18em;color:var(--gold);user-select:all;-webkit-user-select:all}
+.vsp{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #ffffff20;border-radius:10px;margin:4px 0}.vsp img{width:20px;height:25px}.vsp b{flex:1}.vsp small{color:var(--gold);font-size:11px}
+.vss{color:#ffb38a;min-height:1.4em;text-align:center}#vsWait{text-align:center;color:var(--mute)}#vsWait[hidden],#vsGo[hidden],#vsJoinBox[hidden],#vsRoomBox[hidden],#vsExit[hidden]{display:none}
+.vr{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid #ffffff10}.vr b{color:var(--gold);width:2.6em}.vr span{margin-left:auto}.vr.me{color:#ffe9b0;font-weight:900}
 @media(prefers-reduced-motion:reduce){.rin .eye,.tutch svg{animation:none}.msg,.rev,.rev .yl,.rev .tot{animation-duration:.01s}.tsu.ready{animation:none}}
 </style>
 </head>
@@ -182,10 +201,12 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
           <li><span>面子</span> 縦横斜めでつながる3枚の順子・刻子</li>
           <li><span>ツモ</span> 1回目で選択、2回目で消去</li>
         </ul>
-        <button class="big" id="go">スタート</button>
+        <button class="big" id="go">スタート</button><button class="sub" id="vsExit" hidden>対戦部屋を出る</button>
+        <div class="res" id="vsRes" hidden></div><div class="res" id="res" hidden></div>
         <p class="meta" id="meta"></p>
-        <div class="ovb"><button class="sub" id="tutB">チュートリアル</button><button class="sub" id="hlp2">遊び方・役</button><button class="sub" id="shopB">ショップ</button><button class="sub" id="recB">段位・記録</button></div>
+        <div class="ovb"><button class="sub vsb" id="vsB">オンライン対戦</button><button class="sub" id="tutB">チュートリアル</button><button class="sub" id="hlp2">遊び方・役</button><button class="sub" id="shopB">ショップ</button><button class="sub" id="recB">段位・記録</button></div>
       </div>
+    <div class="opp" id="opp"></div>
   </div>
   <div class="status" id="st">スタートを押してください</div>
   <div class="river"><div class="lbl">捨て牌<b id="dc">0/18</b></div><canvas id="rv"></canvas></div>
@@ -197,6 +218,16 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
   <div class="hb" id="hb"></div>
 </div>
 <canvas id="cf"></canvas>
+<div class="help vsP" id="vsP" hidden>
+  <div class="hh"><h2>オンライン対戦</h2><button class="rs" id="vsClose">閉じる</button></div>
+  <div class="hb">
+    <p>2〜4人で対戦できます。役をつけてツモすると、翻数の半分（端数は持ち越し）だけ<b>黒牌</b>が相手の盤面に降ります。黒牌は面子にならず、隣の牌をツモで消すと一緒に消えます。最後まで生き残った人の勝ち！</p>
+    <label class="vsl">名前 <input id="vsName" maxlength="12" placeholder="プレイヤー"></label>
+    <div id="vsJoinBox"><button class="big" id="vsMake">部屋を作る</button><div class="vsj"><input id="vsIn" maxlength="5" placeholder="部屋コード" autocapitalize="characters"><button class="big" id="vsJoin">参加</button></div></div>
+    <div id="vsRoomBox" hidden><div class="vsc">部屋コード <b id="vsCode"></b></div><div id="vsList"></div><button class="big" id="vsGo">スタート</button><p id="vsWait">ホストがスタートするのを待っています…</p><button class="sub" id="vsLeaveB">部屋を出る</button></div>
+    <p class="vss" id="vsSt"></p>
+  </div>
+</div>
 <div class="tutbg" id="tutbg" hidden></div>
 <div class="tut" id="tut" hidden><div class="tutbox"><div class="tutch" id="tutch"></div><div class="tutsay"><div class="tutnm">リン<small id="tutPg"></small></div><div class="tuttx" id="tutTx"></div><div class="tutbt"><button class="tsk" id="tSkip">スキップ</button><button class="tnx" id="tNext">次へ</button></div></div></div></div>
 <script>
@@ -208,7 +239,7 @@ const KAN=['一','二','三','四','五','六','七','八','九'],HON=['東','�
 const suit=id=>id<27?Math.floor(id/9):3,num=id=>id%9+1;
 let DPR=1,CW=40,CH=50,grid=null,queue=[],cur=null,uid=0,score=0,shown=0,discards=[],state='title';
 let dropT=0,lockT=0,lockN=0,soft=false,keySoft=false,cands=[],pairs=[],selM=[],focus=null,dying=null,clearT=0,fx=[],txt=[],conf=[],shake=0,live=0,clock=0;
-let dora=[],liveKan=0,kanC=[],gameYm=0,rank0=0,pts0=0,paused=false,combo=0,dropsSince=99,lastTile=null,revealUntil=0,muted=false,flashA=0,lastRes=null,selPs=[],selX=null,koks=[],qhP=0,qhC=0,placed=0,clears=0,discEver=0;
+let gS={},discSince=false,stairC=[],dora=[],liveKan=0,kanC=[],gameYm=0,rank0=0,pts0=0,paused=false,combo=0,dropsSince=99,lastTile=null,revealUntil=0,muted=false,flashA=0,lastRes=null,selPs=[],selX=null,koks=[],qhP=0,qhC=0,placed=0,clears=0,discEver=0;
 try{muted=localStorage.getItem('rakupai-mute')==='1'}catch(e){}
 const rnd=n=>Math.floor(Math.random()*n);
 // ---- 保存データ（段位・ポイント・実績・図鑑・購入品）----
@@ -222,9 +253,9 @@ const SHOP={
 const RANKS=[['5級',0],['4級',10000],['3級',30000],['2級',60000],['1級',100000],['初段',160000],['二段',250000],['三段',400000],['四段',600000],['五段',850000],['六段',1200000],['七段',1600000],['八段',2100000],['九段',2800000],['十段',3600000],['雀聖',5000000,1],['雀神',8000000,10]];
 const REC=[['best','最高スコア'],['plays','プレイ回数'],['total','累計スコア'],['maxTiles','最大同時消去枚数'],['maxCombo','最大連鎖（コンボ）数'],['ymTotal','累計役満回数'],['ymGame','1プレイ中の最多役満回数'],['maxHit','1回の最高得点'],['maxHan','最高翻数'],['mentsu','累計消去面子数'],['yon','四面一頭の回数'],['chii','七対子の回数'],['kok','国士無双の回数'],['kan','カンの回数']];
 const SKEY='rakupai-save-v1';
-const DEF=()=>({v:1,t:0,tutDone:0,kr:0,pts:0,total:0,plays:0,best:0,rec:{kan:0,maxTiles:0,ymTotal:0,ymGame:0,maxCombo:0,maxHit:0,maxHan:0,mentsu:0,yon:0,chii:0,kok:0},yaku:{},own:{tile:['std'],board:['green'],frame:['walnut'],fx:['gold'],ym:['rainbow']},eq:{tile:'std',board:'green',frame:'walnut',fx:'gold',ym:'rainbow'}});
+const DEF=()=>({v:1,t:0,name:'',pid:'',rankBest:0,tutDone:0,kr:0,pts:0,total:0,plays:0,best:0,rec:{kan:0,maxTiles:0,ymTotal:0,ymGame:0,maxCombo:0,maxHit:0,maxHan:0,mentsu:0,yon:0,chii:0,kok:0},yaku:{},own:{tile:['std'],board:['green'],frame:['walnut'],fx:['gold'],ym:['rainbow']},eq:{tile:'std',board:'green',frame:'walnut',fx:'gold',ym:'rainbow'}});
 const nn=v=>Number.isFinite(+v)&&+v>0?Math.floor(+v):0;
-function norm(o){const d=DEF();if(!o||typeof o!=='object')return d;d.t=nn(o.t);d.tutDone=o.tutDone?1:0;d.kr=o.kr?1:0;d.pts=nn(o.pts);d.total=nn(o.total);d.plays=nn(o.plays);d.best=nn(o.best);
+function norm(o){const d=DEF();if(!o||typeof o!=='object')return d;d.t=nn(o.t);d.name=typeof o.name==='string'?o.name.slice(0,12):'';d.pid=typeof o.pid==='string'&&/^[a-z0-9]{16}$/.test(o.pid)?o.pid:'';d.rankBest=nn(o.rankBest);d.tutDone=o.tutDone?1:0;d.kr=o.kr?1:0;d.pts=nn(o.pts);d.total=nn(o.total);d.plays=nn(o.plays);d.best=nn(o.best);
   if(o.rec)for(const k in d.rec)d.rec[k]=nn(o.rec[k]);if(o.yaku&&typeof o.yaku==='object')for(const k in o.yaku)if(typeof k==='string'&&k.length<20)d.yaku[k]=nn(o.yaku[k]);
   for(const c in SHOP){const ids=SHOP[c].items.map(i=>i[0]);if(o.own&&Array.isArray(o.own[c]))d.own[c]=[...new Set(['std','green','walnut','gold','rainbow'].filter(x=>ids.includes(x)).concat(o.own[c].filter(x=>ids.includes(x))))];if(o.eq&&d.own[c].includes(o.eq[c]))d.eq[c]=o.eq[c]}
   if(!d.kr&&o.own&&Array.isArray(o.own.tile)&&o.own.tile.includes('kuro'))d.pts+=800;d.kr=1;
@@ -233,7 +264,7 @@ function mergeSave(a,b){const n=a.t>=b.t?a:b,o=n===a?b:a,m=norm(JSON.parse(JSON.
   for(const k in m.rec)m.rec[k]=Math.max(a.rec[k],b.rec[k]);for(const k in o.yaku)m.yaku[k]=Math.max(m.yaku[k]||0,o.yaku[k]);for(const c in m.own)m.own[c]=[...new Set([...a.own[c],...b.own[c]])];return m}
 let S=DEF();try{S=norm(JSON.parse(localStorage.getItem(SKEY)||'null'));const old=+localStorage.getItem('rakupai2-hi')||0;if(old>S.best)S.best=old}catch(e){}
 let dbRef=null,saving=false,dirty=false,saveT=0;
-function save(now){S.t=Date.now();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(saveT);saveT=setTimeout(flush,now?0:1500)}
+function save(now){S.t=Date.now();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(saveT);saveT=setTimeout(()=>{flush();if(typeof ySave==='function')ySave()},now?0:1500)}
 async function flush(){if(!dbRef||saving||!dirty)return;saving=true;dirty=false;try{await dbRef.set(JSON.parse(JSON.stringify(S)))}catch(e){if(e&&e.code==='invalid_argument'||e&&e.code==='revoked')dbRef=null}saving=false;if(dirty)flush()}
 addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 (async()=>{try{if(!window.claude||!window.claude.use)return;const u=await window.claude.use('user'),db=await window.claude.use('db');if(!u||!db)return;const id=await u.id();if(!id)return;
@@ -249,7 +280,7 @@ function bestHand(LIM){LIM=LIM||5000;
   const f=findAll(),total=grid.flat().filter(Boolean).length;
   const M=f.M.concat(f.Q).map(m=>({...m,ids:m.cells.map(([r,c])=>grid[r][c].id).sort((a,b)=>a-b),ks:kset(m)})).sort((a,b)=>((b.kind!=='shun')-(a.kind!=='shun'))||((b.ids[0]>=27)-(a.ids[0]>=27)));
   const P=f.P.map(p=>({...p,ids:p.cells.map(([r,c])=>grid[r][c].id),ks:kset(p)}));
-  const base={noDiscard:discards.length===0,cliff:grid[0].some(Boolean)||grid[1].some(Boolean),ippatsu:false,tenhou:false};
+  const base={riverFull:discards.length>=MAXDIS,comboN:(dropsSince<=5&&combo>0)?combo+1:1,noDiscSince:!discSince,noDiscard:discards.length===0,cliff:grid[0].some(Boolean)||grid[1].some(Boolean),ippatsu:false,tenhou:false};
   let best=null,nodes=0;const used=new Set(),sel=[];
   const take=(r,n,s2)=>{const p=pointsOf(r,n);if(!best||p.pts>best.pts||(p.pts===best.pts&&((r.ym||0)>(best.ym||0)||((r.ym||0)===(best.ym||0)&&n>best.nn))))best={...r,...p,nn:n,sel:s2}};
   (function dfs(st){if(nodes++>LIM)return;
@@ -260,7 +291,8 @@ function bestHand(LIM){LIM=LIM||5000;
   if(P.length>=7){const ids=new Set(),ps=[];let cn=0;
     (function d2(st){if(cn++>3000)return;if(ps.length===7){take(evalYaku([],null,{...base,allClear:total===14},'chii',ps.map(p=>p.ids)),0,{M:[],PS:ps.slice()});return}
       for(let i=st;i<P.length;i++){const p=P[i];if(ids.has(p.ids[0])||ps.some(q=>q.ks.some(k=>p.ks.includes(k))))continue;ids.add(p.ids[0]);ps.push(p);d2(i+1);ps.pop();ids.delete(p.ids[0])}})(0)}
-  const kk=findKok();if(kk.length)take({ym:1,list:[{name:'国士無双',han:'役満'}],han:0},0,{M:[],X:kk[0]});
+  const kk=findKok();if(kk.length)take(evalYaku([],null,{...base,allClear:total===14},'kok'),0,{M:[],X:kk[0]});
+  for(const sp of[...findHap(),...findCross()]){const ids=sp.cells.map(([r,c])=>grid[r][c].id);take(evalYaku([{ids}],null,{...base,allClear:total===sp.cells.length},sp.kind),sp.kind==='hap'?3:2,{M:[],X:sp})}
   return best&&(best.list.length||best.nn)?best:null;
 }
 function announce(b){const big=b.lvl>=4,nm=b.list.map(y=>yakuBase(y.name)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,4).join('・');
@@ -270,24 +302,24 @@ function announce(b){const big=b.lvl>=4,nm=b.list.map(y=>yakuBase(y.name)).filte
 let tutOn=false,tutTile=null,tutHold=false,tutCleared=false;
 function fill(){while(queue.length<5)queue.push(tutTile!=null?tutTile:rnd(34))}
 function fits(x,y){return x>=0&&x<COLS&&y<ROWS&&(y<0||!grid[y][x])}
-function spawn(){if(tutHold){cur=null;drawNext();ui();return}fill();const id=queue.shift();fill();const x=3;if(grid[0][x]){cur=null;return over()}cur={id,x,y:0,vx:x,vy:-.7,uid:++uid};dropT=0;lockT=0;lockN=0;drawNext();ui()}
+function spawn(){if(tutHold){cur=null;drawNext();ui();return}if(VS&&VS.started&&!vsDropBlack()){cur=null;return over()}fill();const id=queue.shift();fill();const x=3;if(grid[0][x]){cur=null;return over()}cur={id,x,y:0,vx:x,vy:-.7,uid:++uid};dropT=0;lockT=0;lockN=0;drawNext();ui()}
 function lock(hard){if(!cur)return;const t={id:cur.id,vr:Math.min(cur.vy,cur.y),r:cur.y,land:clock};grid[cur.y][cur.x]=t;lastTile=t;placed++;const px=(cur.x+.5)*CW,py=(cur.y+1)*CH;cur=null;soft=false;dropsSince++;
   if(!hard)SFX.land();dust(px,py,hard?10:5);const before=live;refresh();
   if(live>before){SFX.form(live);const k=findAll().M.filter(m=>m.cells.some(([r,c])=>grid[r][c]===t));k.forEach(m=>m.cells.forEach(([r,c])=>spark((c+.5)*CW,(r+.5)*CH,5,'#ffe08a')));floatTxt(px,py-CH,'面子！','#ffe08a',18);vib(15)}
   if(tutOn)tutLocked();spawn()}
 function hardDrop(){if(state!=='play'||!cur||paused)return;const y0=cur.y;while(fits(cur.x,cur.y+1))cur.y++;SFX.hard();for(let y=y0;y<cur.y;y++)fx.push({x:(cur.x+.5)*CW+(Math.random()-.5)*CW*.5,y:(y+.5)*CH,vx:0,vy:-.02,l:.5,c:'#ffffff',s:1.5});shake=Math.max(shake,4);lock(true)}
 function move(d){if(state==='play'&&!paused&&cur&&fits(cur.x+d,cur.y)){cur.x+=d;if(!fits(cur.x,cur.y+1)&&lockN<10){lockT=0;lockN++}return true}return false}
-function discard(){if(state!=='play'||paused||!cur||discards.length>=MAXDIS)return;discards.push(cur.id);discEver++;cur=null;SFX.discard();drawRiver();spawn()}
+function discard(){if(state!=='play'||paused||!cur||discards.length>=MAXDIS)return;discards.push(cur.id);discEver++;discSince=true;cur=null;SFX.discard();drawRiver();spawn()}
 // ---- 面子判定（8方向・折れ曲がり可）----
 const adj=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))===1;
-function kindOf(ids){if(ids[0]===ids[1]&&ids[1]===ids[2])return'kou';if(ids.some(i=>i>=27))return null;const s=suit(ids[0]);if(ids.some(i=>suit(i)!==s))return null;const n=ids.map(num).sort((a,b)=>a-b);return n[1]===n[0]+1&&n[2]===n[1]+1?'shun':null}
+function kindOf(ids){if(ids.some(i=>i>=34))return null;if(ids[0]===ids[1]&&ids[1]===ids[2])return'kou';if(ids.some(i=>i>=27))return null;const s=suit(ids[0]);if(ids.some(i=>suit(i)!==s))return null;const n=ids.map(num).sort((a,b)=>a-b);return n[1]===n[0]+1&&n[2]===n[1]+1?'shun':null}
 function nbrs(r,c){const o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const R=r+dr,C=c+dc;if(R>=0&&R<ROWS&&C>=0&&C<COLS&&grid[R][C])o.push([R,C])}return o}
 function findAll(){
   const seen=new Set(),M=[],P=[];
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){if(!grid[r][c])continue;const a=[r,c],na=nbrs(r,c);
     for(const b of na){
       const k2=[a,b].map(p=>p[0]*COLS+p[1]).sort((x,y)=>x-y);
-      if(grid[b[0]][b[1]].id===grid[r][c].id&&k2[0]===r*COLS+c)P.push({kind:'pair',cells:[a,b],key:'p'+k2.join('-')});
+      if(grid[b[0]][b[1]].id===grid[r][c].id&&grid[r][c].id<34&&k2[0]===r*COLS+c)P.push({kind:'pair',cells:[a,b],key:'p'+k2.join('-')});
       for(const cc of[...na,...nbrs(b[0],b[1])]){
         const ks=[a,b,cc].map(p=>p[0]*COLS+p[1]);if(new Set(ks).size<3)continue;
         const key=ks.slice().sort((x,y)=>x-y).join('-');if(seen.has(key))continue;seen.add(key);
@@ -311,24 +343,47 @@ function findKok(){const seen=new Set(),out=[];
     let guard=0;while(comp.size>14&&guard++<200){let done=false;for(const k of[...comp]){if(m[idk(k)]<2)continue;comp.delete(k);if(conn(comp)){m[idk(k)]--;done=true;break}comp.add(k)}if(!done)break}
     if(comp.size===14&&conn(comp)){const cells=[...comp].sort((a,b)=>a-b).map(k=>[Math.floor(k/COLS),k%COLS]);out.push({kind:'kok',cells,key:'k'+[...comp].sort((a,b)=>a-b).join('-')})}}
   return out}
-// form: 'm'（面子）/'chii'（七対子）/'kok'（国士無双）
+const SPC={kok:'#d6a8ff',hap:'#6fe7ff',cross:'#ff8fd0'},SPN={kok:'国士無双',hap:'八方包囲',cross:'十字刻'},SPK=new Set(['kok','hap','cross']),SIT=new Set(['無捨和','河底逆転','連環和','ドラ']);
+function findHap(){const out=[];for(let r=0;r+2<ROWS;r++)for(let c=0;c+2<COLS;c++){const cells=[],ns=new Set();let s0=-1,ok=true;
+  for(let a=0;a<3&&ok;a++)for(let b=0;b<3;b++){const t=grid[r+a][c+b];if(!t||t.id>=27){ok=false;break}const s=suit(t.id);if(s0<0)s0=s;if(s!==s0){ok=false;break}ns.add(num(t.id));cells.push([r+a,c+b])}
+  if(ok&&ns.size===9)out.push({kind:'hap',cells,key:'h'+cells.map(p=>p[0]*COLS+p[1]).join('-')})}return out}
+function findCross(){const out=[],seen=new Set();
+  const line=(r,c,dr,dc,i)=>{const cs=[];for(let j=0;j<4;j++){if(j===i)continue;const R=r+(j-i)*dr,C=c+(j-i)*dc;if(R<0||R>=ROWS||C<0||C>=COLS||!grid[R][C])return null;cs.push([R,C])}const id=grid[cs[0][0]][cs[0][1]].id;return id<34&&cs.every(([R,C])=>grid[R][C].id===id)?{cs,id}:null};
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++)for(const iv of[1,2])for(const ih of[1,2]){const v=line(r,c,1,0,iv),h=line(r,c,0,1,ih);if(!v||!h||v.id===h.id)continue;
+    const cells=[...v.cs,...h.cs],key='x'+cells.map(p=>p[0]*COLS+p[1]).sort((a,b)=>a-b).join('-');if(seen.has(key))continue;seen.add(key);out.push({kind:'cross',cells,key,center:[r,c]})}
+  return out}
+function lineOf(cells){for(const d of[[0,1],[1,0]]){const s=cells.slice().sort((a,b)=>(a[0]-b[0])*d[0]+(a[1]-b[1])*d[1]);if(s.every((p,i)=>!i||(p[0]-s[i-1][0]===d[0]&&p[1]-s[i-1][1]===d[1])))return{s:s[0],d}}return null}
+function stairs(ms){const L=ms.filter(m=>m.kind==='shun').map(m=>{const ids=m.ids||m.cells.map(([r,c])=>grid[r][c].id);return{m,l:lineOf(m.cells),su:suit(ids[0]),lo:Math.min(...ids.map(num))}}).filter(x=>x.l),out=[];
+  for(let i=0;i<L.length;i++)for(let j=0;j<L.length;j++)for(let k=0;k<L.length;k++){if(i===j||j===k||i===k)continue;const a=L[i],b=L[j],c=L[k];
+    if(new Set([a.su,b.su,c.su]).size<3||a.lo!==b.lo||b.lo!==c.lo)continue;const d=a.l.d;if(b.l.d!==d&&(b.l.d[0]!==d[0]||b.l.d[1]!==d[1]))continue;if(c.l.d[0]!==d[0]||c.l.d[1]!==d[1])continue;
+    const v=[b.l.s[0]-a.l.s[0],b.l.s[1]-a.l.s[1]],w=[c.l.s[0]-b.l.s[0],c.l.s[1]-b.l.s[1]];if(v[0]!==w[0]||v[1]!==w[1])continue;
+    const along=v[0]*d[0]+v[1]*d[1],perp=v[0]*d[1]+v[1]*d[0];if(Math.abs(along)!==1||Math.abs(perp)!==1)continue;
+    const g=[a.m,b.m,c.m];if(g.some((x,q)=>g.some((y,z)=>z>q&&x.cells.some(p=>y.cells.some(o=>o[0]===p[0]&&o[1]===p[1])))))continue;out.push(g)}
+  return out}
+function connCells(cells){const ks=new Set(cells.map(([r,c])=>r*COLS+c)),arr=[...ks];if(!arr.length)return false;const vis=new Set([arr[0]]),st=[arr[0]];
+  while(st.length){const k=st.pop(),r=Math.floor(k/COLS),c=k%COLS;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const q=(r+dr)*COLS+c+dc;if((dr||dc)&&r+dr>=0&&r+dr<ROWS&&c+dc>=0&&c+dc<COLS&&ks.has(q)&&!vis.has(q)){vis.add(q);st.push(q)}}}return vis.size===ks.size}
+function adjBlack(used){const out=new Set();used.forEach(k=>{const r=Math.floor(k/COLS),c=k%COLS;nbrs(r,c).forEach(([a,b])=>{if(grid[a][b].id===34&&!used.has(a*COLS+b))out.add(a*COLS+b)})});return out}
+// form: 'm'（面子）/'chii'（七対子）/'kok'（国士無双）/'hap'（八方包囲）/'cross'（十字刻）
 function evalYaku(M,P,ctx,form,PS){
   ctx=ctx||{};
-  if(form==='kok')return{ym:1,list:[{name:'国士無双',han:'役満'}],han:0};
+  if(form==='kok')return ctx.allClear?{ym:2,list:[{name:'国士無双',han:'役満'},{name:'一掃',han:'役満'}],han:0}:{ym:1,list:[{name:'国士無双',han:'役満'}],han:0};
   const Y=[];const ym=(name,v)=>Y.push({name,v});
   const L=[];const h=(name,han)=>L.push({name,han});
   const doraN=ids=>ids.reduce((a,i)=>a+dora.filter(d=>d===i).length,0);
   const fin0=()=>{if(Y.length){const k=Math.min(3,Y.reduce((a,y)=>a+y.v,0));return{ym:k,list:Y.map(y=>({name:y.name,han:y.v===2?'ダブル役満':'役満'})),han:0}}return{ym:0,list:L,han:L.reduce((a,y)=>a+y.han,0)}};
+  const sit=()=>{if(ctx.riverFull)h('河底逆転',3);if(ctx.comboN>=3)h('連環和',2);if(ctx.noDiscSince&&L.length)h('無捨和',2)};
   const fin=()=>{if(!Y.length&&L.length){const d=doraN(form==='chii'?PS.flat():[...M.flatMap(m=>m.ids),...(P?P.ids:[])]);if(d)L.push({name:'ドラ',han:d})}return fin0()};
+  if(form==='hap'||form==='cross'){if(ctx.allClear)ym('一掃',1);if(Y.length)return fin0();h(form==='hap'?'八方包囲':'十字刻',form==='hap'?5:4);sit();return fin()}
   if(form==='chii'){const all=PS.flat(),u=[...new Set(all)].sort((a,b)=>a-b);
     if(ctx.tenhou)ym('天和',1);
     if(all.every(isH))ym('字一色',1);
     if(u.join()==='10,11,12,13,14,15,16')ym('大車輪',1);
+    if(ctx.allClear)ym('一掃',1);
     if(Y.length)return fin();
     h('七対子',6);if(ctx.noDiscard)h('門前清自摸和',1);if(ctx.ippatsu)h('一発',1);
     if(all.every(i=>!isY(i)))h('断么九',1);if(all.every(isY))h('混老頭',3);
     const ss=new Set(all.filter(i=>!isH(i)).map(suit));if(ss.size===1){if(all.some(isH))h('混一色',3);else h('清一色',6)}
-    if(ctx.cliff)h('背水和',1);if(ctx.allClear)h('清卓和',5);return fin()}
+    if(ctx.cliff)h('背水和',1);sit();return fin()}
   const n=M.length,full=n===4&&!!P,all=[...M.flatMap(m=>m.ids),...(P?P.ids:[])];
   const kou=M.filter(m=>m.kind==='kou'||m.kind==='kan'),shun=M.filter(m=>m.kind==='shun'),kanN=M.filter(m=>m.kind==='kan').length;
   const dk=kou.filter(m=>DRG.includes(m.ids[0])).length,wk=kou.filter(m=>WND.includes(m.ids[0])).length;
@@ -340,12 +395,13 @@ function evalYaku(M,P,ctx,form,PS){
   if(full&&all.every(isH))ym('字一色',1);
   if(full&&all.every(isT))ym('清老頭',1);
   if(full&&all.every(i=>GREEN.has(i)))ym('緑一色',1);
-  if(full&&kou.length===4)ym('四暗刻',1);
+  if(kou.length>=5)ym('五暗刻',2);
+  else if(full&&kou.length===4){if(connCells([...M.flatMap(m=>m.cells),...P.cells]))ym('連環四暗刻',2);else ym('四暗刻',1)}
   if(full&&all.every(i=>i<27&&suit(i)===suit(all[0]))){const c=Array(10).fill(0);all.forEach(i=>c[num(i)]++);if(c[1]>=3&&c[9]>=3&&[2,3,4,5,6,7,8].every(k=>c[k]>=1))ym('九蓮宝燈',1)}
   if(run(4))ym('四連刻',1);
-  if(kanN>=4)ym('四槓子',1);
+  if(kanN>=4){const ki=new Set(M.filter(m=>m.kind==='kan').map(m=>m.ids[0]));if(ki.size>=4)ym('四槓開花',1);else ym('四槓子',1)}
   if(mx>=4)ym('一色四順',1);
-  if(Y.length)return fin();
+  if(Y.length){if(ctx.allClear)ym('一掃',1);return fin()}
   if(full)h('四面一頭',5);
   if(full&&ctx.noDiscard)h('門前清自摸和',1);
   if(full&&ctx.ippatsu)h('一発',1);
@@ -358,7 +414,7 @@ function evalYaku(M,P,ctx,form,PS){
   for(let b=0;b<9;b++)if([0,1,2].every(s=>kou.some(m=>m.ids[0]===s*9+b))){h('三色同刻',4);break}
   for(let s=0;s<3;s++)if([0,3,6].every(o=>sk.includes(s*9+o))){h('一気通貫',3);break}
   if(n===4&&kou.length===4)h('対々和',4);
-  if(kou.length>=3)h('三暗刻',3);
+  if(kou.length>=3&&kou.length<5)h('三暗刻',3);
   if(run(3))h('三連刻',3);
   if(kanN===3)h('三槓子',6);
   if(full&&dk===2&&DRG.includes(P.ids[0]))h('小三元',4);
@@ -372,6 +428,9 @@ function evalYaku(M,P,ctx,form,PS){
   if(M.some(m=>diag(m.cells)))h('斜一通',1);
   if(n&&ctx.cliff)h('背水和',1);
   if(n>=5)h('百花斉放',2);
+  if(shun.length>=3&&stairs(M).length)h('三色階段',3);
+  sit();
+  if(ctx.allClear&&n>=2&&L.some(y=>!SIT.has(y.name))){ym('一掃',1);return fin()}
   if(n>=3&&ctx.allClear)h('清卓和',5);
   return fin();
 }
@@ -383,16 +442,18 @@ function pointsOf(r,n){
   return{pts:Math.max(pts,300*n),tier,lvl:h>=13?4:h>=8?3:h>=5?2:1};
 }
 const idOf=o=>grid[o.cells[0][0]][o.cells[0][1]].id;
-function formOf(){if(selX)return'kok';if(!selM.length&&selPs.length===7)return'chii';if(selM.length)return'm';return null}
-function selGroups(){const f=formOf();if(f==='kok')return[selX];if(f==='chii')return selPs.slice();if(f==='m')return selM.length===4&&selPs.length===1?[...selM,selPs[0]]:selM.slice();return[]}
+function formOf(){if(selX)return selX.kind;if(!selM.length&&selPs.length===7)return'chii';if(selM.length)return'm';return null}
+function selGroups(){const f=formOf();if(SPK.has(f))return[selX];if(f==='chii')return selPs.slice();if(f==='m')return selM.length===4&&selPs.length===1?[...selM,selPs[0]]:selM.slice();return[]}
 function judge(){
   const f=formOf(),gs=selGroups(),used=new Set();gs.forEach(g=>kset(g).forEach(k=>used.add(k)));
   const M=f==='m'?selM.map(m=>({kind:m.kind,cells:m.cells,ids:m.cells.map(([r,c])=>grid[r][c].id).sort((a,b)=>a-b)})):[];
   const yon=f==='m'&&selM.length===4&&selPs.length===1,P=yon?{cells:selPs[0].cells,ids:selPs[0].cells.map(([r,c])=>grid[r][c].id)}:null;
   const PS=f==='chii'?selPs.map(p=>p.cells.map(([r,c])=>grid[r][c].id)):null;
-  const total=grid.flat().filter(Boolean).length,allClear=total-used.size===0;
-  const ctx={noDiscard:discards.length===0,ippatsu:!!lastTile&&[...used].some(k=>grid[Math.floor(k/COLS)][k%COLS]===lastTile),cliff:grid[0].some(Boolean)||grid[1].some(Boolean),allClear,tenhou:allClear&&placed===14&&clears===0&&discEver===0};
-  const r=evalYaku(M,P,ctx,f,PS),n=f==='m'?M.length:5,p=pointsOf(r,f==='m'?M.length:0);
+  const total=grid.flat().filter(Boolean).length,allClear=total-used.size-adjBlack(used).size===0;
+  const comboN=(dropsSince<=5&&combo>0)?combo+1:1;
+  const ctx={riverFull:discards.length>=MAXDIS,comboN,noDiscSince:!discSince,noDiscard:discards.length===0,ippatsu:!!lastTile&&[...used].some(k=>grid[Math.floor(k/COLS)][k%COLS]===lastTile),cliff:grid[0].some(Boolean)||grid[1].some(Boolean),allClear,tenhou:allClear&&placed===14&&clears===0&&discEver===0};
+  const SPM=SPK.has(f)&&f!=='kok'?[{ids:selX.cells.map(([r,c])=>grid[r][c].id)}]:M;
+  const r=evalYaku(SPM,P,ctx,f,PS),n=f==='m'?M.length:f==='hap'?3:f==='cross'?2:5,p=pointsOf(r,f==='m'?M.length:0);
   const cb=(dropsSince<=5&&combo>0)?Math.min(5,combo):0;
   return{...r,...p,form:f,yon,n,combo:cb,final:Math.round(p.pts*(1+.1*cb)/10)*10};
 }
@@ -403,7 +464,7 @@ const isSel=o=>selM.some(m=>m.key===o.key)||selPs.some(q=>q.key===o.key)||(selX&
 function pairOpts(){if(selX)return[];if(selM.length===4)return pairs.filter(p=>!selM.some(m=>overlap(m,p)));if(!selM.length)return pairs.filter(p=>!selPs.some(q=>q.key!==p.key&&(overlap(q,p)||idOf(q)===idOf(p))));return[]}
 function tsumo(){
   if(paused)return;
-  if(state==='play'){const f=findAll();cands=f.M.concat(f.Q);pairs=f.P;koks=findKok();selM=[];selPs=[];selX=null;focus=null;state='select';soft=false;app.classList.add('sel');SFX.tsumoOn();ui();return}
+  if(state==='play'){const f=findAll();cands=f.M.concat(f.Q);pairs=f.P;koks=findKok().concat(findHap(),findCross());stairC=stairs(cands);selM=[];selPs=[];selX=null;focus=null;state='select';soft=false;app.classList.add('sel');SFX.tsumoOn();ui();return}
   if(state==='select')confirm();
 }
 function maxPack(used){let best=0,n=0;const ms=cands.filter(m=>m.kind!=='kan'&&!kset(m).some(k=>used.has(k)));const u=new Set(used);
@@ -432,13 +493,13 @@ function tapCell(r,c){
   const opts=(selM.length===4||selPs.length)?[...po,...mo,...ko]:[...mo,...po,...ko];
   if(!opts.length){focus=null;ui();return}
   const i=opts.findIndex(isSel);
-  if(i>=0){const o=opts[i];if(o.kind==='pair')selPs=selPs.filter(q=>q.key!==o.key);else if(o.kind==='kok')selX=null;else selM=selM.filter(m=>m.key!==o.key)}
+  if(i>=0){const o=opts[i];if(o.kind==='pair')selPs=selPs.filter(q=>q.key!==o.key);else if(SPK.has(o.kind))selX=null;else selM=selM.filter(m=>m.key!==o.key)}
   const nxo=opts[i+1];
   if(nxo){
-    if(nxo.kind==='kok'){selX=nxo;selM=[];selPs=[]}
+    if(SPK.has(nxo.kind)){selX=nxo;selM=[];selPs=[]}
     else if(nxo.kind==='pair'){selX=null;if(selM.length===4)selPs=[nxo];else{selPs=selPs.filter(q=>!overlap(q,nxo)&&idOf(q)!==idOf(nxo));if(selPs.length>=7)selPs.shift();selPs.push(nxo)}}
     else{selX=null;selM=selM.filter(m=>!overlap(m,nxo));selPs=selPs.filter(q=>!overlap(q,nxo));selM.push(nxo)}
-    SFX.pick(selM.length+selPs.length+(selX?6:0));nxo.cells.forEach(([R2,C2])=>spark((C2+.5)*CW,(R2+.5)*CH,4,nxo.kind==='pair'?'#9fd0ff':nxo.kind==='kok'?null:'#ffe08a'));vib(8)}
+    SFX.pick(selM.length+selPs.length+(selX?6:0));nxo.cells.forEach(([R2,C2])=>spark((C2+.5)*CW,(R2+.5)*CH,4,nxo.kind==='pair'?'#9fd0ff':SPK.has(nxo.kind)?SPC[nxo.kind]:'#ffe08a'));vib(8)}
   else SFX.unpick();
   if(selM.length&&selM.length!==4)selPs=[];
   if(selM.length===4&&selPs.length>1)selPs=[];
@@ -449,11 +510,11 @@ function confirm(){
   const f=formOf();if(!f){pop('七対子は対子7組','あと'+(7-selPs.length)+'組');SFX.unpick();return}
   const J=judge();lastRes=J;
   const groups=selGroups(),keys=new Set();
-  groups.forEach(g=>kset(g).forEach(k=>keys.add(k)));
+  groups.forEach(g=>kset(g).forEach(k=>keys.add(k)));adjBlack(new Set(keys)).forEach(k=>keys.add(k));discSince=false;
   combo=(dropsSince<=5&&combo>0)?combo+1:1;dropsSince=0;clears++;
   score+=J.final;dying=keys;clearT=0;state='clearing';
   keys.forEach(k=>{const x=(k%COLS+.5)*CW,y=(Math.floor(k/COLS)+.5)*CH;clearFx(x,y,grid[Math.floor(k/COLS)][k%COLS].id,J.lvl)});if(S.eq.fx==='thunder')groups.forEach(g=>bolt(g.cells.reduce((a,p)=>a+p[1]+.5,0)/g.cells.length*CW,g.cells.reduce((a,p)=>a+p[0]+.5,0)/g.cells.length*CH));
-  record(J,keys.size);if(tutOn)tutCleared=true;
+  record(J,keys.size);if(tutOn)tutCleared=true;else if(VS)vsAttack(J);
   groups.forEach(g=>{const cxp=g.cells.reduce((a,p)=>a+p[1]+.5,0)/g.cells.length*CW,cyp=g.cells.reduce((a,p)=>a+p[0]+.5,0)/g.cells.length*CH;fx.push({ring:1,x:cxp,y:cyp,l:1,c:g.kind==='pair'?'#9fd0ff':'#ffe08a'})});
   flashA=J.lvl>=2?.7:.35;shake=[4,6,10,14,20,26][J.lvl];SFX.clear(J.n,J.lvl);vib(J.lvl>=4?[60,40,60,40,200]:J.lvl>=2?[40,30,80]:25);
   if(J.yon){discards=[];drawRiver()}
@@ -495,9 +556,9 @@ function ui(){
   if(state==='select'){const n=selM.length,f=formOf();
     if(!cands.length&&!pairs.length&&!koks.length)s='成立している面子がありません。もう一度押すと戻ります';
     else if(!f&&selPs.length)s='<span><b>七対子</b>：対子 '+selPs.length+'/7組</span><small>違う種類の対子を7組そろえるとツモできます</small>';
-    else if(!f)s='<span>消したい面子をタップ（候補 <b>'+cands.length+'</b>組）</span>'+(koks.length?'<small style="color:#d6a8ff">国士無双の候補があります！</small>':'<small>対子だけを7組選ぶと七対子</small>');
+    else if(!f)s='<span>消したい面子をタップ（候補 <b>'+cands.length+'</b>組）</span>'+(koks.length?'<small style="color:'+SPC[koks[0].kind]+'">'+[...new Set(koks.map(k=>SPN[k.kind]))].join('・')+'の候補があります！</small>':stairC.length?'<small style="color:#5ff0c8">三色階段の候補（点線）があります！</small>':'<small>対子だけを7組選ぶと七対子</small>');
     else{const J=judge();const nm=J.list.map(y=>y.name).join('・');
-      s='<span><b>'+(f==='kok'?'国士無双':f==='chii'?'七対子':J.yon?'四面一頭':n+'面子')+'　'+J.final.toLocaleString()+'点</b>'+(J.tier?' '+J.tier:'')+'</span>'+(nm?'<span class="yk">'+nm+(J.ym?'':'　'+J.han+'翻')+'</span>':'');
+      s='<span><b>'+(SPK.has(f)?SPN[f]:f==='chii'?'七対子':J.yon?'四面一頭':n+'面子')+'　'+J.final.toLocaleString()+'点</b>'+(J.tier?' '+J.tier:'')+'</span>'+(nm?'<span class="yk">'+nm+(J.ym?'':'　'+J.han+'翻')+'</span>':'');
       if(n===4&&!selPs.length&&pairOpts().length)s+='<small><span class="bl">青い雀頭</span>をタップで四面一頭</small>';}
     if(focus)s+='<small>重なった候補 '+(focus.i||'-')+'/'+focus.n+'　同じ牌をもう一度タップで切替</small>';}
   else if(state==='play')s=live?'<span>成立中の面子 <b>'+live+'</b>組　ツモで選んで消せます</span>'+(bestNow&&bestNow.list.length?'<span class="yk">最高 '+bestNow.list.map(y=>yakuBase(y.name)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,3).join('・')+'　'+(bestNow.tier||bestNow.han+'翻')+' '+bestNow.pts.toLocaleString()+'点</span>':''):'縦・横・斜めにつながる3枚で順子か刻子を作ろう';
@@ -521,6 +582,7 @@ function stickR(c,x,y,w,h,col,a){c.save();c.translate(x,y);c.rotate(a);stick(c,0
 function pip(c,x,y,rad,col){const g=c.createRadialGradient(x-rad*.35,y-rad*.35,rad*.1,x,y,rad);g.addColorStop(0,LIT[col]);g.addColorStop(1,col);c.fillStyle=g;c.beginPath();c.arc(x,y,rad,0,7);c.fill();
   c.strokeStyle='#fffaf0';c.lineWidth=Math.max(.7,rad*.2);c.beginPath();c.arc(x,y,rad*.6,0,7);c.stroke();c.fillStyle=col;c.beginPath();c.arc(x,y,rad*.25,0,7);c.fill()}
 function face(c,fx,fy,fw,fh,id){
+  if(id===34){const g=c.createLinearGradient(fx,fy,fx+fw,fy+fh);g.addColorStop(0,'#3a3a44');g.addColorStop(1,'#08080c');c.fillStyle=g;rr(c,fx+fw*.04,fy+fh*.04,fw*.92,fh*.92,fw*.12);c.fill();c.strokeStyle='rgba(255,90,90,.55)';c.lineWidth=Math.max(1,fw*.06);c.beginPath();c.moveTo(fx+fw*.3,fy+fh*.32);c.lineTo(fx+fw*.7,fy+fh*.68);c.moveTo(fx+fw*.7,fy+fh*.32);c.lineTo(fx+fw*.3,fy+fh*.68);c.stroke();return}
   const s=suit(id),n=num(id),ix=fx+fw*.1,iy=fy+fh*.09,iw=fw*.8,ih=fh*.82;
   c.textAlign='center';c.textBaseline='middle';
   if(s===0){c.fillStyle='#161616';c.font='800 '+fh*.38+'px "Shippori Mincho B1",serif';c.fillText(KAN[n-1],fx+fw/2,fy+fh*.29);c.fillStyle=R;c.font='800 '+fh*.4+'px "Shippori Mincho B1",serif';c.fillText('萬',fx+fw/2,fy+fh*.72);return}
@@ -553,8 +615,8 @@ function paintTile(g,w,h,id,skin){
   g.strokeStyle=K.ed;g.lineWidth=1;rr(g,p,p,tw,fh,r);g.stroke();
 }
 let TC=new Map();
-function tileCanvas(id,W,H){const k=id+'|'+W+'|'+H+'|'+S.eq.tile;let cv=TC.get(k);if(!cv){cv=document.createElement('canvas');cv.width=Math.ceil(W*DPR);cv.height=Math.ceil(H*DPR);const g=cv.getContext('2d');g.scale(DPR,DPR);paintTile(g,W,H,id);TC.set(k,cv)}return cv}
-function tile(c,x,y,w,h,id,a){const cv=tileCanvas(id,Math.round(w),Math.round(h));if(a!=null&&a!==1){c.save();c.globalAlpha*=a;c.drawImage(cv,x,y,w,h);c.restore()}else c.drawImage(cv,x,y,w,h)}
+function tileCanvas(id,W,H,sk){sk=sk||S.eq.tile;const k=id+'|'+W+'|'+H+'|'+sk;let cv=TC.get(k);if(!cv){cv=document.createElement('canvas');cv.width=Math.ceil(W*DPR);cv.height=Math.ceil(H*DPR);const g=cv.getContext('2d');g.scale(DPR,DPR);paintTile(g,W,H,id,sk);TC.set(k,cv)}return cv}
+function tile(c,x,y,w,h,id,a,sk){const cv=tileCanvas(id,Math.round(w),Math.round(h),sk);if(a!=null&&a!==1){c.save();c.globalAlpha*=a;c.drawImage(cv,x,y,w,h);c.restore()}else c.drawImage(cv,x,y,w,h)}
 // ---- エフェクト ----
 const RB=['#ff6b6b','#ffd56b','#7bff9c','#6bd5ff','#c08bff'];
 function spark(x,y,n,col){for(let i=0;i<n;i++){const a=Math.random()*6.3,v=.04+Math.random()*.22;fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.06,l:1,c:col||RB[rnd(5)],s:1.5+Math.random()*2.5,star:Math.random()<.4})}}
@@ -574,7 +636,7 @@ function ymFx(kind){const W=innerWidth,H=innerHeight;
   else if(kind==='hanabi'){for(let k=0;k<8;k++)setTimeout(()=>{const x=W*(.15+Math.random()*.7),y=H*(.12+Math.random()*.4),c=RB[rnd(5)];for(let i=0;i<70;i++){const a=i/70*6.283,v=.12+Math.random()*.16;conf.push({fw:1,x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c,s:2.2})}SFX.boom()},k*300)}
   else if(kind==='goldrain'){for(let i=0;i<170;i++)conf.push({coin:1,x:Math.random()*W,y:-20-Math.random()*H*.9,vx:0,vy:.22+Math.random()*.25,rot:Math.random()*6,vr:.006+Math.random()*.01,s:6+Math.random()*6});if(ac)[0,1,2,3,4,5].forEach(i=>setTimeout(()=>bell(mid(96+PENTA[i]),T(),.4,.06),i*120))}
   else confetti(260)}
-function record(J,tiles){if(tutOn)return;const R2=S.rec;S.total+=J.final;S.pts+=Math.round(J.final/50);
+function record(J,tiles){if(tutOn)return;gS.tiles+=tiles;if(J.form==='m')gS.ments+=J.n;gS.maxCombo=Math.max(gS.maxCombo,combo);gS.maxHit=Math.max(gS.maxHit,J.final);if(J.ym||J.han>=13)gS.ym++;J.list.forEach(y=>{const b=yakuBase(y.name);if(b!=='ドラ')gS.yaku[b]=(gS.yaku[b]||0)+1});const R2=S.rec;S.total+=J.final;S.pts+=Math.round(J.final/50);
   R2.maxTiles=Math.max(R2.maxTiles,tiles);R2.maxCombo=Math.max(R2.maxCombo,combo);R2.maxHit=Math.max(R2.maxHit,J.final);R2.maxHan=Math.max(R2.maxHan,J.ym?13*J.ym:J.han);
   if(J.form==='m')R2.mentsu+=J.n;if(J.yon)R2.yon++;if(J.form==='chii')R2.chii++;if(J.form==='kok')R2.kok++;
   if(J.ym||J.han>=13){R2.ymTotal++;gameYm++;R2.ymGame=Math.max(R2.ymGame,gameYm)}
@@ -590,6 +652,8 @@ function blob(cells,col,alpha){
 }
 function ring(cells,col,lw){cx.save();cx.strokeStyle=col;cx.lineWidth=lw;for(const[r,c]of cells){rr(cx,c*CW+2,r*CH+2,CW-4,CH-4,CW*.15);cx.stroke()}cx.restore()}
 function drawTileAt(t,r,c){const age=clock-(t.land||-1e9);if(age<160){const k=Math.sin(age/160*Math.PI)*.1;cx.save();cx.translate((c+.5)*CW,(t.vr+1)*CH);cx.scale(1+k,1-k);tile(cx,-CW/2,-CH,CW,CH,t.id);cx.restore()}else tile(cx,c*CW,t.vr*CH,CW,CH,t.id)}
+function doraGlow(x,y,seed){const ph=clock/420+seed*.7,a=.45+.4*Math.sin(ph);cx.save();cx.globalCompositeOperation='lighter';cx.shadowColor='#ffd75a';cx.shadowBlur=10+6*Math.sin(ph);cx.strokeStyle='rgba(255,215,90,'+a+')';cx.lineWidth=2.2;rr(cx,x+2,y+2,CW-4,CH-4,CW*.16);cx.stroke();
+  const t=((clock/1300+seed*.37)%1),sx=x+CW*(.15+.7*((seed*.618)%1)),sy=y+CH*(.85-.7*t),sz=CW*.11*Math.sin(t*Math.PI);cx.shadowBlur=6;cx.fillStyle='rgba(255,250,210,'+(.9*Math.sin(t*Math.PI))+')';cx.beginPath();cx.moveTo(sx,sy-sz*2);cx.lineTo(sx+sz*.5,sy-sz*.5);cx.lineTo(sx+sz*2,sy);cx.lineTo(sx+sz*.5,sy+sz*.5);cx.lineTo(sx,sy+sz*2);cx.lineTo(sx-sz*.5,sy+sz*.5);cx.lineTo(sx-sz*2,sy);cx.lineTo(sx-sz*.5,sy-sz*.5);cx.fill();cx.restore()}
 function draw(){
   const W=CW*COLS,H=CH*ROWS;cx.setTransform(DPR,0,0,DPR,0,0);
   const BT=BTH[S.eq.board]||BTH.green,fg=cx.createRadialGradient(W/2,H*.35,10,W/2,H/2,H*.8);fg.addColorStop(0,BT[0]);fg.addColorStop(1,BT[1]);cx.fillStyle=fg;cx.fillRect(0,0,W,H);
@@ -599,20 +663,23 @@ function draw(){
   if(!grid)return;
   cx.save();if(shake>0)cx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const t=grid[r][c];if(!t||(dying&&dying.has(r*COLS+c)))continue;drawTileAt(t,r,c)}
+  if(state!=='select'&&state!=='kansel'){const ds=new Set(dora);for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const t=grid[r][c];if(t&&ds.has(t.id)&&!(dying&&dying.has(r*COLS+c)))doraGlow(c*CW,t.vr*CH,r*COLS+c)}}
   if(cur&&state!=='over'){let gy=cur.y;while(fits(cur.x,gy+1))gy++;if(gy>cur.y){tile(cx,cur.x*CW,gy*CH,CW,CH,cur.id,.28);cx.strokeStyle='rgba(255,255,255,.25)';cx.setLineDash([4,4]);rr(cx,cur.x*CW+3,gy*CH+3,CW-6,CH-6,6);cx.stroke();cx.setLineDash([])}
-    cx.save();cx.shadowColor='rgba(255,230,160,.55)';cx.shadowBlur=12;tile(cx,cur.vx*CW,cur.vy*CH,CW,CH,cur.id);cx.restore()}
+    cx.save();cx.shadowColor='rgba(255,230,160,.55)';cx.shadowBlur=12;tile(cx,cur.vx*CW,cur.vy*CH,CW,CH,cur.id);cx.restore();if(dora.includes(cur.id))doraGlow(cur.vx*CW,cur.vy*CH,7)}
   if(state==='kansel'){cx.fillStyle='rgba(0,0,0,.58)';cx.fillRect(-30,-30,W+60,H+60);const pulse=.5+.5*Math.sin(clock/250);kanC.forEach(q=>{blob(q.cells,'#ff8a3c',.45+.35*pulse);q.cells.forEach(([r,c])=>tile(cx,c*CW,r*CH,CW,CH,grid[r][c].id));ring(q.cells,'#ffd0a0',2.5)})}
   if(state==='select'){
     cx.fillStyle='rgba(0,0,0,.58)';cx.fillRect(-30,-30,W+60,H+60);
     const pulse=.5+.5*Math.sin(clock/280),selK=new Set();selM.forEach(m=>kset(m).forEach(k=>selK.add(k)));selPs.forEach(q=>kset(q).forEach(k=>selK.add(k)));if(selX)kset(selX).forEach(k=>selK.add(k));
     const cand=new Map();cands.forEach(m=>m.cells.forEach(p=>{const k=p[0]*COLS+p[1];if(!selK.has(k))cand.set(k,p)}));
     const po=((selM.length===4&&!selPs.length)||(!selM.length&&selPs.length&&selPs.length<7))?pairOpts().filter(p=>!selPs.some(q=>q.key===p.key)):[];po.forEach(p=>blob(p.cells,'#2f7fe0',.35+.3*pulse));
-    koks.forEach(k=>{if(!selX)ring(k.cells,'rgba(214,168,255,'+(.5+.5*pulse)+')',3)});
-    selM.forEach(m=>blob(m.cells,'#f2c14e',.92));selPs.forEach(q=>blob(q.cells,'#57a6ff',.95));if(selX)blob(selX.cells,'hsl('+(clock/6%360)+',90%,65%)',.95);
+    koks.forEach(k=>{if(!selX||selX.key!==k.key){ring(k.cells,SPC[k.kind],2+2*pulse);if(k.kind==='cross'){const[r,c]=k.center;cx.strokeStyle=SPC.cross;cx.globalAlpha=.4+.4*pulse;cx.lineWidth=2;cx.beginPath();cx.moveTo(c*CW+CW*.3,r*CH+CH*.3);cx.lineTo(c*CW+CW*.7,r*CH+CH*.7);cx.moveTo(c*CW+CW*.7,r*CH+CH*.3);cx.lineTo(c*CW+CW*.3,r*CH+CH*.7);cx.stroke();cx.globalAlpha=1}}});
+    const stK=new Set();stairC.forEach(g=>g.forEach(m=>stK.add(m.key)));const stSel=stairs(selM),stSK=new Set();stSel.forEach(g=>g.forEach(m=>stSK.add(m.key)));
+    selM.forEach(m=>blob(m.cells,stSK.has(m.key)?'#3fd6b0':'#f2c14e',.92));selPs.forEach(q=>blob(q.cells,'#57a6ff',.95));if(selX)blob(selX.cells,selX.kind==='kok'?'hsl('+(clock/6%360)+',90%,65%)':SPC[selX.kind],.95);
     cand.forEach(([r,c])=>tile(cx,c*CW,r*CH,CW,CH,grid[r][c].id,.92));
     po.forEach(p=>p.cells.forEach(([r,c])=>{if(!cand.has(r*COLS+c))tile(cx,c*CW,r*CH,CW,CH,grid[r][c].id)}));
     selK.forEach(k=>{const r=Math.floor(k/COLS),c=k%COLS;tile(cx,c*CW,r*CH,CW,CH,grid[r][c].id)});
     ring([...cand.values()],'rgba(255,255,240,'+(.3+.35*pulse)+')',2);
+    cands.forEach(m=>{if(stK.has(m.key)&&!selK.has(kset(m)[0])){cx.setLineDash([5,4]);ring(m.cells,'rgba(80,240,200,'+(.55+.45*pulse)+')',2.5);cx.setLineDash([])}});
     po.forEach(p=>ring(p.cells,'rgba(120,190,255,'+(.6+.4*pulse)+')',2.5));
     selM.forEach((m,i)=>{ring(m.cells,'#ffe08a',3);const[r,c]=m.cells[0];cx.fillStyle='#2a1a00';cx.beginPath();cx.arc(c*CW+CW*.82,r*CH+CH*.14,CW*.16,0,7);cx.fill();cx.fillStyle='#f2c14e';cx.font='900 '+CW*.22+'px system-ui';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(i+1,c*CW+CW*.82,r*CH+CH*.15)});
     selPs.forEach(q=>ring(q.cells,'#bfe0ff',3));if(selX)ring(selX.cells,'#ffffff',3);
@@ -630,6 +697,7 @@ function draw(){
   for(const t of txt){cx.globalAlpha=Math.min(1,t.l*2);cx.font='900 '+t.size+'px "Zen Maru Gothic",sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=4;cx.strokeStyle='rgba(0,0,0,.7)';const y=t.y-(1-t.l)*40;cx.strokeText(t.t,t.x,y);cx.fillStyle=t.col;cx.fillText(t.t,t.x,y)}
   cx.globalAlpha=1;
   if(flashA>0){cx.fillStyle='rgba(255,245,210,'+flashA+')';cx.fillRect(0,0,W,H)}
+  if(VS&&VS.pend){const hh=Math.min(H,VS.pend*CH*.5);cx.fillStyle='rgba(255,70,70,'+(.55+.3*Math.sin(clock/150))+')';cx.fillRect(0,H-hh,4,hh);cx.fillStyle='#ffb0b0';cx.font='900 '+CW*.3+'px system-ui';cx.textAlign='left';cx.textBaseline='top';cx.fillText('黒×'+VS.pend,6,2)}
 }
 function drawConf(){const W=innerWidth,H=innerHeight;if(cfC.width!==Math.round(W*DPR)){cfC.width=W*DPR;cfC.height=H*DPR}cf.setTransform(DPR,0,0,DPR,0,0);cf.clearRect(0,0,W,H);
   for(const p of conf){if(p.fw){cf.globalCompositeOperation='lighter';cf.globalAlpha=Math.max(0,p.l);cf.fillStyle=p.c;cf.beginPath();cf.arc(p.x,p.y,p.s,0,7);cf.fill();cf.globalAlpha=1;cf.globalCompositeOperation='source-over';continue}
@@ -641,15 +709,15 @@ function drawConf(){const W=innerWidth,H=innerHeight;if(cfC.width!==Math.round(W
     cf.strokeStyle='#fff1b0';cf.lineWidth=3*U;cf.beginPath();cf.moveTo(hx-14*U,hy-24*U);cf.lineTo(hx-24*U,hy-52*U);cf.moveTo(hx+14*U,hy-24*U);cf.lineTo(hx+24*U,hy-52*U);cf.moveTo(hx-20*U,hy+8*U);cf.quadraticCurveTo(hx-60*U,hy+4*U,hx-70*U,hy+30*U);cf.moveTo(hx+20*U,hy+8*U);cf.quadraticCurveTo(hx+60*U,hy+4*U,hx+70*U,hy+30*U);cf.stroke();
     if(Math.random()<.6)conf.push({fw:1,x:hx+(Math.random()-.5)*60*U,y:hy+20*U,vx:(Math.random()-.5)*.1,vy:.05,l:.8,c:'#fff2a8',s:2})}}
 function drawDora(){const cv=$('dr');if(!cv)return;const W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==Math.round(W*DPR)){cv.width=W*DPR;cv.height=H*DPR}const g=cv.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,W,H);const h=H,w=h/RATIO,show=dora.slice(-Math.max(1,Math.floor((W-10)/(w+1))));show.forEach((id,i)=>tile(g,i*(w+1),0,w,h,id));if(dora.length>show.length){g.fillStyle='#f2c14e';g.font='900 11px system-ui';g.textAlign='right';g.fillText('計'+dora.length,W,H-2)}}
-function drawNext(){drawDora();const W=nxC.clientWidth,H=nxC.clientHeight;nx.setTransform(DPR,0,0,DPR,0,0);nx.clearRect(0,0,W,H);let x=0;queue.slice(0,5).forEach((id,i)=>{const h=i?H*.78:H,w=h/RATIO;tile(nx,x,i?H-h:0,w,h,id,i?.85:1);x+=w+(i?3:10)})}
+function drawNext(){drawDora();const W=nxC.clientWidth,H=nxC.clientHeight;nx.setTransform(DPR,0,0,DPR,0,0);nx.clearRect(0,0,W,H);let x=0;queue.slice(0,5).forEach((id,i)=>{const h=i?H*.78:H,w=h/RATIO;tile(nx,x,i?H-h:0,w,h,id,i?.85:1);if(dora.includes(id)){nx.save();nx.strokeStyle='#ffd75a';nx.shadowColor='#ffd75a';nx.shadowBlur=8;nx.lineWidth=2;rr(nx,x+1.5,(i?H-h:0)+1.5,w-3,h-3,w*.15);nx.stroke();nx.restore()}x+=w+(i?3:10)})}
 function drawRiver(){const W=rvC.clientWidth,H=rvC.clientHeight;rv.setTransform(DPR,0,0,DPR,0,0);rv.clearRect(0,0,W,H);const h=H/2,w=Math.min(W/9,h/RATIO*1.05);for(let i=0;i<MAXDIS;i++){const x=(i%9)*w,y=Math.floor(i/9)*h;if(discards[i]!=null)tile(rv,x,y,w,h,discards[i]);else{rv.strokeStyle='#ffffff14';rv.lineWidth=1;rr(rv,x+2,y+2,w-4,h-4,4);rv.stroke()}}}
 function layout(){
   const nd=Math.min(3,window.devicePixelRatio||1);if(nd!==DPR){DPR=nd;TC=new Map()}
-  const w=wrap.clientWidth-12,h=wrap.clientHeight-12;CW=Math.max(16,Math.floor(Math.min(w/COLS,h/(ROWS*RATIO))));CH=Math.floor(CW*RATIO);
+  const vsW=app.classList.contains('vs')?Math.min(130,Math.max(70,wrap.clientWidth*.27)):0;const w=wrap.clientWidth-12-vsW,h=wrap.clientHeight-12;CW=Math.max(16,Math.floor(Math.min(w/COLS,h/(ROWS*RATIO))));CH=Math.floor(CW*RATIO);
   bd.style.width=CW*COLS+'px';bd.style.height=CH*ROWS+'px';bd.width=CW*COLS*DPR;bd.height=CH*ROWS*DPR;feltPat=null;
   for(const cv of[nxC,rvC]){cv.width=cv.clientWidth*DPR;cv.height=cv.clientHeight*DPR}
   if(TC.size>400)TC=new Map();
-  drawNext();drawRiver();draw();
+  drawNext();drawRiver();draw();if(typeof drawOpp==='function'&&VS)drawOpp();
 }
 const ro=new ResizeObserver(layout);ro.observe(wrap);ro.observe(rvC);
 // ---- ループ ----
@@ -668,11 +736,17 @@ function loop(t){const dt=Math.min(50,t-(last||t));last=t;clock=t;
   draw();if(conf.length||dragon||cfC._had){drawConf();cfC._had=conf.length>0||!!dragon}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 // ---- 開始・終了 ----
-function start(){grid=[...Array(ROWS)].map(()=>Array(COLS).fill(null));queue=[];discards=[];dora=[rnd(34)];qhP=0;qhC=0;placed=0;clears=0;discEver=0;score=0;shown=0;gameYm=0;rank0=rankIdx();pts0=S.pts;if(!tutOn){S.plays++;save()}$('sc').textContent='0';bestNow=null;annLvl=0;fx=[];txt=[];dying=null;selM=[];selPs=[];selX=null;combo=0;dropsSince=99;lastTile=null;closeReveal();app.classList.remove('sel');$('ov').hidden=true;state='play';live=0;initAudio();SFX.start();spawn();drawRiver();ui()}
-function over(){state='over';soft=false;const nb=score>S.best;S.best=Math.max(S.best,score);save(true);const rk=rankIdx();
-  SFX.over();$('ovT').textContent='ゲームオーバー';$('ovP').innerHTML='点数 <b style="color:#f2c14e">'+score.toLocaleString()+'</b>'+(nb?'　<b style="color:#ff8a5c">自己ベスト！</b>':'　最高点 '+S.best.toLocaleString())+'<br>獲得 +'+(S.pts-pts0).toLocaleString()+'pt'+(rk>rank0?'<br><b style="color:#f2c14e;font-size:18px">昇段！ '+RANKS[rank0][0]+' → '+RANKS[rk][0]+'</b>':'');if(rk>rank0){confetti(150);SFX.fanfare(3)}metaLine();$('ovL').hidden=true;$('go').textContent='もう一度';$('ov').hidden=false;ui()}
-$('go').onclick=start;
-let rsT=0;$('rs').onclick=()=>{const b=$('rs');if(state==='title'||tutOn)return;if(Date.now()-rsT<2500){b.classList.remove('warn');b.textContent='リスタート';rsT=0;start()}else{rsT=Date.now();b.classList.add('warn');b.textContent='もう一度押す';setTimeout(()=>{if(Date.now()-rsT>=2400){b.classList.remove('warn');b.textContent='リスタート'}},2500)}};
+function start(){grid=[...Array(ROWS)].map(()=>Array(COLS).fill(null));queue=[];discards=[];dora=[rnd(34)];qhP=0;qhC=0;placed=0;clears=0;discEver=0;discSince=false;gS={tiles:0,ments:0,maxCombo:0,maxHit:0,ym:0,yaku:{}};$('res').hidden=true;score=0;shown=0;gameYm=0;rank0=rankIdx();pts0=S.pts;if(!tutOn){S.plays++;save()}$('sc').textContent='0';bestNow=null;annLvl=0;fx=[];txt=[];dying=null;selM=[];selPs=[];selX=null;combo=0;dropsSince=99;lastTile=null;closeReveal();app.classList.remove('sel');$('ov').hidden=true;state='play';live=0;if(!tutOn||ac)initAudio();SFX.start();spawn();drawRiver();ui()}
+function over(){state='over';soft=false;const inVs=!!(VS&&VS.started===true);if(inVs&&!VS.ending)vsSend({t:'dead',sc:score});const nb=score>S.best;S.best=Math.max(S.best,score);save(true);const rk=rankIdx();
+  SFX.over();$('ovT').textContent='ゲームオーバー';$('ovP').innerHTML='点数 <b style="color:#f2c14e">'+score.toLocaleString()+'</b>'+(nb?'　<b style="color:#ff8a5c">自己ベスト！</b>':'　最高点 '+S.best.toLocaleString())+'<br>獲得 +'+(S.pts-pts0).toLocaleString()+'pt'+(rk>rank0?'<br><b style="color:#f2c14e;font-size:18px">昇段！ '+RANKS[rank0][0]+' → '+RANKS[rk][0]+'</b>':'');if(rk>rank0){confetti(150);SFX.fanfare(3)}metaLine();showRes(rk);$('ovL').hidden=true;$('go').textContent='もう一度';$('go').disabled=false;if(inVs&&!VS.ending){$('ovT').textContent='ゲームオーバー';$('go').textContent='対戦の結果を待っています';$('go').disabled=true}$('ov').hidden=false;ui();
+  rankSubmit(score).then(n=>{const e=$('resRank');if(e&&n)e.textContent='オンラインランキング '+n+'位'})}
+function showRes(rk){const e=$('res'),nx=RANKS[rk+1],prog=nx?Math.min(1,(S.total-RANKS[rk][1])/(nx[1]-RANKS[rk][1])):1;
+  const rows=[['置いた牌',placed+'枚'],['消した牌',gS.tiles+'枚'],['消した面子',gS.ments+'組'],['ツモ回数',clears+'回'],['最大コンボ',gS.maxCombo],['1回の最高得点',gS.maxHit.toLocaleString()+'点'],['役満',gS.ym+'回']];
+  const yk=Object.entries(gS.yaku).sort((a,b)=>b[1]-a[1]);
+  e.innerHTML='<h3>リザルト</h3><table>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'+(yk.length?'<div class="ykc">'+yk.map(([n,c])=>'<span>'+n+(c>1?' ×'+c:'')+'</span>').join('')+'</div>':'<p>役はつきませんでした</p>')+
+   '<div class="rkl">段位 <b>'+RANKS[rk][0]+'</b>'+(nx?'　次の「'+nx[0]+'」まで '+Math.max(0,nx[1]-S.total).toLocaleString()+'点':'')+'</div><div class="bar"><i style="width:'+prog*100+'%"></i></div><div id="resRank"></div>';e.hidden=false}
+$('go').onclick=()=>{if(VS&&VS.code){if(VS.isHost&&!VS.started)vsStartGame();return}$('vsRes').hidden=true;start()};
+let rsT=0;$('rs').onclick=()=>{const b=$('rs');if(state==='title'||tutOn||(VS&&VS.started===true))return;if(Date.now()-rsT<2500){b.classList.remove('warn');b.textContent='リスタート';rsT=0;start()}else{rsT=Date.now();b.classList.add('warn');b.textContent='もう一度押す';setTimeout(()=>{if(Date.now()-rsT>=2400){b.classList.remove('warn');b.textContent='リスタート'}},2500)}};
 $('bTsu').onclick=tsumo;$('bDis').onclick=()=>state==='select'?recommend():discard();$('bKan').onclick=kanBtn;$('bQh').onclick=qinghe;
 const mb=$('mut');mb.classList.toggle('off',muted);mb.onclick=()=>{muted=!muted;mb.classList.toggle('off',muted);try{localStorage.setItem('rakupai-mute',muted?'1':'0')}catch(e){}if(!muted){initAudio();SFX.pick(3)}};
 // ---- スワイプ操作 ----
@@ -744,7 +818,18 @@ const YH=[
   ['斜一通','シャーイートン','1翻','面子の3枚が斜め一直線に並んでいる。',[[3,4,5]],'斜めに置いた例'],
   ['背水和','ハイスイホー','1翻','盤面の上から2段目までに牌があるピンチのときにツモ。',null],
   ['百花斉放','ヒャッカセイホウ','2翻','5面子以上を一度に消す。',null],
-  ['清卓和','チンタクホー','5翻','3面子以上（または七対子）を消して、盤面を空っぽにする。',null]]],
+  ['清卓和','チンタクホー','5翻','3面子以上を消して、盤面を空っぽにする（他に役があるときは一掃に格上げ）。',null]]],
+ ['新しい独自役',[
+  ['三色階段','サンショクカイダン','3翻','萬子・筒子・索子で同じ数字の順子3組を、それぞれ一直線に置き、隣と1マスずつずらして階段状に並べる。縦向きや左右反転もOK。三色同順と複合します。ツモ中は候補が点線で光り、選ぶと緑色になります。',{dg:[[0,1,2,null,null],[null,9,10,11,null],[null,null,18,19,20]]}],
+  ['十字刻','ジュウジコー','4翻','違う種類の刻子2組を、縦と横に十字に並べる。交差する真ん中のマスは空白か別の牌（真ん中をはさんだ刻子もこの役だけはOK）。6枚を消し、真ん中の牌は残ります。候補はピンクに光ります。',{dg:[[null,null,27,null],[null,null,27,null],[28,28,'c',28],[null,null,27,null]]}],
+  ['八方包囲','ハッポウホウイ','満貫（5翻）','同じ種類の数牌1〜9を1枚ずつ、3×3マスの正方形にすき間なく並べる。数字の並びは自由。9枚まとめて消え、8,000点からスタート。候補は水色に光ります。',{dg:[[0,4,2],[3,1,5],[6,7,8]]}],
+  ['無捨和','ムシャホー','2翻','前回のツモから一度も牌を捨てずにツモ。清河で捨て牌を消しても、捨てた事実は消えません。カンは捨てたことになりません。他の役があるときだけ付きます。',null],
+  ['河底逆転','ホーテイギャクテン','3翻','捨て牌が上限（18/18）まで埋まった状態でツモ。他の役がなくても付きます。',null],
+  ['連環和','レンカンホー','2翻','3コンボ以上でツモ（今回を含めて数えます）。コンボの点数ボーナスとは別に付きます。',null],
+  ['一掃','イッソウ','役満','役のある和了（2面子以上、または七対子・国士無双・八方包囲・十字刻）で盤面の牌を全部消す。落下中の牌・NEXT・捨て牌は数えません。役がない全消しは今まで通り清卓和です。',null],
+  ['四槓開花','スーカンカイホウ','役満','違う種類の槓子4組をツモで同時に消す（16枚）。同じ種類の槓子が混ざるときは四槓子になります。',[[4,4,4,4],[13,13,13,13],[22,22,22,22],[31,31,31,31]]],
+  ['連環四暗刻','レンカンスーアンコー','ダブル役満','四暗刻の14枚（刻子4組＋雀頭）が、選んだ牌だけで縦横斜めに全部つながっている。通常の四暗刻とは重複しません。',{dg:[[0,0,0,10,10,10],[27,27,27,20,20,20],[null,null,33,33,null,null]]}],
+  ['五暗刻','ウーアンコー','ダブル役満','刻子（槓子を含む）を5組以上、ツモで同時に消す。四暗刻・三暗刻とは重複しません。',[[0,0,0],[13,13,13],[22,22,22],[27,27,27],[33,33,33]]]]],
  ['特殊な形',[
   ['七対子','チートイツ','6翻','違う種類の対子（隣り合う同じ牌2枚）を7組選んでツモ。面子は使いません。',[[4,4],[13,13],[19,19],[22,22],[27,27],[31,31],[33,33]],'本家2翻 → このゲームでは6翻'],
   ['国士無双','コクシムソウ','役満','1・9・字牌13種類すべてと、どれか1枚の重なり、計14枚がすべてつながって固まっている。候補は紫に光ります。',[[0,8,9,17,18,26,27],[28,29,30,31,32,33,33]]]]],
@@ -794,6 +879,7 @@ const YH=[
   ['立直・嶺上開花・槍槓・海底・河底・地和・人和','','','捨て牌を使った和了りや、牌山・リーチを前提にした役なので入れていません。',null]]]
 ];
 const IMG={};function img(id,sk){const k=id+'|'+(sk||S.eq.tile);if(!IMG[k]){const c=document.createElement('canvas');c.width=48;c.height=60;const g=c.getContext('2d');paintTile(g,48,60,id,sk);IMG[k]=c.toDataURL()}return'<img alt="" src="'+IMG[k]+'">'}
+const dgm=rows=>'<div class="dg" style="grid-template-columns:repeat('+rows[0].length+',24px)">'+rows.flat().map(x=>x==null?'<i></i>':x==='c'?'<i class="cc"></i>':img(x)).join('')+'</div>';
 const grp=gs=>'<div class="ex">'+gs.map(g=>'<div>'+g.map(img).join('')+'</div>').join('')+'</div>';
 const TABS={
  '遊び方':()=>`<div class="tutcard">${RIN('smile')}<div><b>はじめての人へ</b><small>リンが実際に操作しながら教えます${state==='play'||state==='select'?'（プレイ中のゲームは終了します）':''}</small><button class="big" id="tutAgain">チュートリアルを見る</button></div></div><h3>目的</h3><p>落ちてくる麻雀牌を積み、<b>面子（めんつ）</b>を作って<b>ツモ</b>で消します。消すほど点数が入り、<b>役</b>がつくと大きく加点。牌が一番上まで積み上がると終わりです。</p>
@@ -805,6 +891,9 @@ const TABS={
 <h3>清河（チンホー）</h3><p>面子を消すたびにゲージが溜まり、<b>5面子ごとに1回</b>、清河ボタンで捨て牌を全部リセットできます（最大3回分ストック）。七対子・国士無双は5面子分。</p>
 <h3>カンとドラ</h3><p>同じ牌<b>4枚</b>がつながると<b>カン</b>ボタンが光ります。押すとその4枚が消えて<b>ドラ</b>が1枚増えます（点数は入りません）。ドラと同じ牌を含めてツモすると、役があるとき1枚につき1翻プラス。槓子はカンせずにツモで面子として消すこともでき、3組なら三槓子、4組なら四槓子です。</p>
 <h3>おすすめ</h3><p>ツモ中は左下のボタンが<b>おすすめ</b>に変わります。押すと、いちばん点数が高くなる組み合わせを自動で選びます。</p>
+<h3>特殊な形の候補</h3><p>ツモ中、<span style="color:#6fe7ff">八方包囲</span>は水色、<span style="color:#ff8fd0">十字刻</span>はピンク、<span style="color:#d6a8ff">国士無双</span>は紫の枠で光ります。<span style="color:#5ff0c8">三色階段</span>になる順子は緑の点線で囲まれ、選ぶと緑色になります。</p>
+<h3>ドラの光</h3><p>ドラと同じ牌は盤面・落下中・NEXTで金色に光ります。</p>
+<h3>オンライン対戦</h3><p>スタート画面の「オンライン対戦」で部屋を作り、表示された5文字の部屋コードを友だちに伝えます。2〜4人そろったらホストがスタート。役をつけてツモすると<b>翻数の半分</b>（奇数の端数は次に持ち越し、役満は13翻として計算）の<b>黒牌</b>が、他の誰かの盤面にランダムで降ります。黒牌は面子にならず、隣の牌をツモで消すと一緒に消えます。最後まで生き残った人の勝ち。相手の画面には、あなたの牌・盤面・木枠のデザインがそのまま表示されます。</p>
 <h3>牌の出方</h3><p>牌山はありません。34種類の牌がそれぞれ同じ確率で、いつまでも出続けます。</p>`,
  '牌と面子':()=>`<h3>牌の種類（34種）</h3>
 <div class="row"><em>萬子 マンズ</em>${[1,2,3,4,5,6,7,8,9].map(n=>img(EX.m(n))).join('')}</div>
@@ -825,13 +914,14 @@ const TABS={
 <tr><td>13翻以上 数え役満</td><td>32,000</td></tr><tr><td>役満</td><td>32,000</td></tr><tr><td>ダブル役満</td><td>64,000</td></tr></table>
 <p>役の点数が「300点×面子数」より低いときは高いほうになります。役は同時に選んだ面子と雀頭だけで判定します。コンボのボーナスはこのあとに掛かります。</p>
 <p style="color:#9fb8ab;font-size:13px">点数と翻数はバランス調整用の暫定値です。</p>`,
- '役一覧':()=>YH.map(([cat,items])=>'<h3>'+cat+'</h3>'+items.map(([nm,rd,han,ds,ex,note])=>'<div class="card"><div class="nm"><b>'+nm+'</b><i>'+rd+'</i><span>'+han+'</span></div>'+ds+(ex?grp(ex):'')+(note?'<div style="font-size:12px;color:#9fb8ab;margin-top:3px">'+note+'</div>':'')+'</div>').join('')).join(''),
+ '役一覧':()=>YH.map(([cat,items])=>'<h3>'+cat+'</h3>'+items.map(([nm,rd,han,ds,ex,note])=>'<div class="card"><div class="nm"><b>'+nm+'</b><i>'+rd+'</i><span>'+han+'</span></div>'+ds+(ex?(ex.dg?dgm(ex.dg):grp(ex)):'')+(note?'<div style="font-size:12px;color:#9fb8ab;margin-top:3px">'+note+'</div>':'')+'</div>').join('')).join(''),
  '役図鑑':()=>{const all=YH.slice(0,-1).flatMap(([c,it])=>it.map(i=>[i[0],i[2],c]));const got=all.filter(a=>S.yaku[a[0]]).length;
    return '<h3>役図鑑　'+got+' / '+all.length+'</h3><div class="bar"><i style="width:'+(got/all.length*100)+'%"></i></div><p style="color:#9fb8ab;font-size:13px">一度でも成立させた役が金色で登録されます。数字は成立回数。</p>'+
    YH.slice(0,-1).map(([c,it])=>'<h3 style="font-size:15px">'+c+'</h3><div class="grid">'+it.map(i=>{const n=S.yaku[i[0]]||0;return'<div class="zk'+(n?' on':'')+'"><b>'+i[0]+'</b><small>'+i[2]+'　'+(n?'×'+n.toLocaleString():'未達成')+'</small></div>'}).join('')+'</div>').join('')},
  '段位':()=>{const i=rankIdx(),nx=RANKS[i+1];const prog=nx?Math.min(1,(S.total-RANKS[i][1])/(nx[1]-RANKS[i][1])):1;
    return '<h3>現在の段位</h3><div class="rk">'+RANKS[i][0]+'</div>'+(nx?'<div class="bar"><i style="width:'+(prog*100)+'%"></i></div><p>次の「'+nx[0]+'」まで あと '+Math.max(0,nx[1]-S.total).toLocaleString()+'点'+(nx[2]&&S.rec.ymTotal<nx[2]?'（累計役満 '+nx[2]+'回も必要）':'')+'</p>':'<p>最高段位に到達！</p>')+
    '<p style="color:#9fb8ab;font-size:13px">段位はこれまでに獲得した点数の合計（累計スコア）で上がります。雀聖・雀神は役満の回数も必要です。</p><table>'+RANKS.map((r,k)=>'<tr class="'+(k===i?'cur':'')+'"><td>'+r[0]+'</td><td>'+r[1].toLocaleString()+'点'+(r[2]?'＋役満'+r[2]+'回':'')+'</td></tr>').join('')+'</table>'},
+ 'ランキング':()=>{setTimeout(rankTab,0);return'<h3>オンラインランキング</h3><p>読み込み中…</p>'},
  '実績':()=>'<h3>プレイ実績</h3><table>'+REC.map(([k,l])=>{let v=k in S.rec?S.rec[k]:S[k];if(k==='maxHan')v=v>=13?(v>=26?'ダブル役満以上':'役満・13翻'):v+'翻';else v=v.toLocaleString()+(/Score|best|total|maxHit/i.test(k)?'点':k==='maxTiles'?'枚':'回');return'<tr><td>'+l+'</td><td>'+v+'</td></tr>'}).join('')+'<tr><td>役図鑑</td><td>'+Object.keys(S.yaku).length+'種</td></tr></table><p style="color:#9fb8ab;font-size:13px">記録はこのページを閉じても保存されます（Claudeにサインインしていれば別の端末とも共有）。</p>',
  'ショップ':()=>'<div class="wallet">所持 '+S.pts.toLocaleString()+'pt　<small style="color:#9fb8ab;font-weight:500">（50点ごとに1pt）</small></div>'+Object.entries(SHOP).map(([c,{t,items}])=>'<h3>'+t+'</h3>'+items.map(([id,nm,pr,ds])=>{const own=S.own[c].includes(id),on=S.eq[c]===id;
    const pv=c==='tile'?[33,13,31,0].map(x=>img(x,id)).join(''):c==='board'?'':c==='frame'?'':'<span style="font-size:12px;color:#9fb8ab">演出</span>';
@@ -853,6 +943,98 @@ $('hb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
   else if(b.dataset.try){initAudio();cfC.style.zIndex=40;ymFx(b.dataset.try);setTimeout(()=>cfC.style.zIndex='',3600)}});
 document.fonts&&document.fonts.ready.then(()=>{TC=new Map();for(const k in IMG)delete IMG[k];drawNext();drawRiver()});
 applySkin();metaLine();
+// ---- オンライン（対戦: PeerJS / ランキング: Firebase Realtime Database）----
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const QS=new URLSearchParams(location.search);
+function loadPeer(){if(window.Peer)return Promise.resolve(true);const tryS=src=>new Promise(r=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>r(!!window.Peer);sc.onerror=()=>r(false);document.head.appendChild(sc)});
+  return tryS('peerjs.min.js').then(ok=>ok||tryS('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'))}
+const peerOpt=()=>QS.get('peerhost')?{host:QS.get('peerhost'),port:+QS.get('peerport')||9000,path:QS.get('peerpath')||'/',secure:false,debug:0}:{debug:0};
+const CODE_A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+let VS=null; // {peer,isHost,code,me,conns:Map,players:[],started,alive:Set,carry,pend,st:{},order:[],hostConn}
+function myInfo(){return{nm:(S.name||'プレイヤー').slice(0,12),sk:{tile:S.eq.tile,board:S.eq.board,frame:S.eq.frame}}}
+function vsStatus(t){const e=$('vsSt');if(e)e.textContent=t}
+function vsOpen(){paused=state==='play';$('vsP').hidden=false;$('vsName').value=S.name||'';vsRender()}
+function vsClose(){if(VS&&!VS.started){vsLeave()}$('vsP').hidden=true;if(state==='play')paused=false}
+function vsRender(){const L=$('vsList');if(!L)return;const inRoom=!!(VS&&VS.code);$('vsJoinBox').hidden=inRoom;$('vsRoomBox').hidden=!inRoom;
+  if(inRoom){$('vsCode').textContent=VS.code;L.innerHTML=VS.players.map(p=>'<div class="vsp">'+[33,13,31].map(i=>img(i,p.sk&&TSK[p.sk.tile]?p.sk.tile:'std')).join('')+'<b>'+esc(p.nm)+'</b>'+(p.id===VS.hostId?'<small>ホスト</small>':'')+(p.id===VS.me?'<small>あなた</small>':'')+'</div>').join('');
+    $('vsGo').hidden=!VS.isHost;$('vsGo').disabled=VS.players.length<2;$('vsWait').hidden=VS.isHost;}}
+function newPeer(id){return new Promise((res,rej)=>{const p=id?new Peer(id,peerOpt()):new Peer(peerOpt());const t=setTimeout(()=>rej(new Error('timeout')),12000);p.on('open',pid=>{clearTimeout(t);res(p)});p.on('error',e=>{clearTimeout(t);rej(e)})})}
+async function vsCreate(){S.name=($('vsName').value||'').trim().slice(0,12)||'プレイヤー';save();vsStatus('部屋を作っています…');if(!await loadPeer())return vsStatus('この環境ではオンライン対戦を使えません（GitHub版で遊んでください）');
+  for(let k=0;k<4;k++){const code=[...Array(5)].map(()=>CODE_A[rnd(CODE_A.length)]).join('');try{const p=await newPeer('rakupai-v1-'+code);vsSetup(p,true,code);vsStatus('友だちに部屋コードを伝えてください');return}catch(e){if(!(e&&e.type==='unavailable-id')){vsStatus('接続できませんでした（'+esc(e&&e.type||e&&e.message||'error')+'）');return}}}vsStatus('部屋を作れませんでした')}
+async function vsJoin(){S.name=($('vsName').value||'').trim().slice(0,12)||'プレイヤー';save();const code=($('vsIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)return vsStatus('5文字の部屋コードを入力してください');
+  vsStatus('接続しています…');if(!await loadPeer())return vsStatus('この環境ではオンライン対戦を使えません（GitHub版で遊んでください）');
+  let p;try{p=await newPeer()}catch(e){return vsStatus('接続できませんでした')}
+  const c=p.connect('rakupai-v1-'+code,{serialization:'json',reliable:true});let opened=false;const t=setTimeout(()=>{if(!opened){vsStatus('部屋が見つかりませんでした');try{p.destroy()}catch(_){}}},10000);
+  p.on('error',e=>{if(!opened){clearTimeout(t);vsStatus(e&&e.type==='peer-unavailable'?'部屋が見つかりませんでした':'接続エラー');try{p.destroy()}catch(_){}}});
+  c.on('open',()=>{opened=true;clearTimeout(t);vsSetup(p,false,code);VS.hostConn=c;VS.hostId='rakupai-v1-'+code;c.on('data',d=>vsOnMsg(VS.hostId,d));c.on('close',()=>vsLost());c.send({t:'hello',...myInfo()});vsStatus('参加しました。ホストの開始を待っています')})}
+function vsSetup(p,isHost,code){VS={peer:p,isHost,code,me:p.id,hostId:isHost?p.id:null,conns:new Map(),players:isHost?[{id:p.id,...myInfo()}]:[],started:false,alive:new Set(),carry:0,pend:0,st:{},order:[],sentBd:''};
+  if(isHost){p.on('connection',c=>{c.on('open',()=>{if(VS.started||VS.players.length>=4){c.send({t:'full'});setTimeout(()=>c.close(),300);return}VS.conns.set(c.peer,c)});c.on('data',d=>vsOnMsg(c.peer,d));c.on('close',()=>vsDrop(c.peer))})}
+  p.on('disconnected',()=>{try{p.reconnect()}catch(_){}});vsRender()}
+function vsBroadcast(m,except){VS.conns.forEach((c,id)=>{if(id!==except&&c.open)try{c.send(m)}catch(_){}})}
+function vsSend(m){if(!VS)return;if(VS.isHost)vsOnMsg(VS.me,m);else if(VS.hostConn&&VS.hostConn.open)try{VS.hostConn.send(m)}catch(_){}}
+function vsLobby(){const m={t:'lobby',players:VS.players,host:VS.me};vsBroadcast(m);vsRender()}
+function vsDrop(id){if(!VS)return;VS.conns.delete(id);VS.players=VS.players.filter(p=>p.id!==id);if(VS.started){vsOnMsg(id,{t:'dead',sc:(VS.st[id]||{}).sc||0,_drop:1})}else vsLobby()}
+function vsLost(){if(!VS)return;const was=VS.started;try{VS.peer.destroy()}catch(_){}VS=null;app.classList.remove('vs');layout();if(was&&state!=='over'&&state!=='title'){pop('接続が切れました','対戦を終了します');over()}vsStatus('ホストとの接続が切れました');vsRender()}
+function vsLeave(){if(!VS)return;try{VS.peer.destroy()}catch(_){}VS=null;app.classList.remove('vs');$('opp').innerHTML='';layout();vsRender();vsStatus('')}
+// メッセージ処理（ホストは中継役も兼ねる）
+function vsOnMsg(from,d){if(!VS||!d||typeof d!=='object')return;const H=VS.isHost;
+  if(H&&from!==VS.me){d={...d,id:from}}
+  switch(d.t){
+   case'hello':if(!H)return;{const nm=String(d.nm||'').slice(0,12)||'プレイヤー',sk=d.sk&&typeof d.sk==='object'?{tile:String(d.sk.tile),board:String(d.sk.board),frame:String(d.sk.frame)}:{};VS.players=VS.players.filter(p=>p.id!==from).concat([{id:from,nm,sk}]);vsLobby()}break;
+   case'lobby':if(H)return;VS.players=Array.isArray(d.players)?d.players.slice(0,4).map(p=>({id:String(p.id),nm:String(p.nm||'').slice(0,12),sk:p.sk||{}})):[];vsRender();break;
+   case'full':vsStatus('この部屋は満員か、すでに始まっています');vsLeave();break;
+   case'start':if(H&&from!==VS.me)return;if(H)vsBroadcast(d);vsBegin(d.players);break;
+   case'st':if(H)vsBroadcast({...d,id:from},from);{const id=H?from:d.id;if(id===VS.me&&!H)return;VS.st[id]={bd:String(d.bd||'').slice(0,80),sc:+d.sc||0,c:d.c};drawOpp()}break;
+   case'atk':{const to=String(d.to),n=Math.min(40,Math.max(0,d.n|0));if(H&&to!==VS.me){const c=VS.conns.get(to);if(c&&c.open)c.send({t:'atk',to,n,fromNm:(VS.players.find(p=>p.id===from)||{}).nm});}
+     if(to===VS.me&&n){VS.pend+=n;const nm=d.fromNm||(VS.players.find(p=>p.id===from)||{}).nm||'相手';floatTxt(COLS*CW/2,ROWS*CH*.15,esc(nm).slice(0,12)+'から黒牌 ×'+n,'#ff8a8a',18);SFX.thunder&&SFX.thunder();shake=Math.max(shake,8);ui()}}break;
+   case'dead':{const id=H?from:d.id;if(H&&from!==VS.me)vsBroadcast({t:'dead',id,sc:d.sc});else if(H)vsBroadcast({t:'dead',id:VS.me,sc:d.sc});
+     if(VS.alive.has(id)){VS.alive.delete(id);VS.order.unshift(id)}if(VS.st[id])VS.st[id].dead=1;else VS.st[id]={bd:'',sc:+d.sc||0,dead:1};drawOpp();
+     if(H&&VS.started&&VS.alive.size<=1){const rest=[...VS.alive];const order=[...rest,...VS.order];vsBroadcast({t:'end',order});vsEnd(order)}}break;
+   case'end':if(H)return;vsEnd(Array.isArray(d.order)?d.order.map(String):[]);break;
+  }}
+function vsStartGame(){if(!VS||!VS.isHost||VS.players.length<2)return;VS.started=true;vsOnMsg(VS.me,{t:'start',players:VS.players})}
+function vsBegin(players){VS.started=true;VS.players=players;VS.alive=new Set(players.map(p=>p.id));VS.order=[];VS.carry=0;VS.pend=0;VS.st={};VS.sentBd='';$('vsP').hidden=true;
+  app.classList.add('vs');buildOpp();layout();let n=3;const tick=()=>{if(!VS)return;if(n>0){pop(String(n),'対戦開始まで');SFX.pick(n);n--;setTimeout(tick,800)}else{start();pop('対戦開始！','相手より長く生き残ろう');}};
+  state='title';$('ov').hidden=true;grid=[...Array(ROWS)].map(()=>Array(COLS).fill(null));tick()}
+function vsEnd(order){if(!VS)return;VS.started=false;const rank=order.indexOf(VS.me)+1,win=rank===1;
+  if(state!=='over'){VS.ending=true;over();VS.ending=false}
+  const nm=id=>esc((VS.players.find(p=>p.id===id)||{}).nm||'？');
+  $('ovT').textContent=win?'勝利！':rank+'位';if(win){confetti(220);SFX.fanfare(4)}
+  $('vsRes').innerHTML='<h3>対戦結果</h3>'+order.map((id,i)=>'<div class="vr'+(id===VS.me?' me':'')+'"><b>'+(i+1)+'位</b>'+nm(id)+'<span>'+((VS.st[id]||{}).sc||(id===VS.me?score:0)).toLocaleString()+'点</span></div>').join('');$('vsRes').hidden=false;
+  $('go').textContent=VS.isHost?'同じメンバーでもう一度':'ホストの再戦を待つ';$('go').disabled=!VS.isHost;$('vsExit').hidden=false}
+// 盤面の送信
+let vsT=0;function vsTick(){if(!VS||!VS.started||state==='title'||!grid)return;const bd=grid.map(r=>r.map(t=>t?String.fromCharCode(48+t.id):'.').join('')).join('');const c=cur?[cur.x,cur.y,cur.id]:null,key=bd+JSON.stringify(c)+score;
+  if(key===VS.sentBd||performance.now()-vsT<150)return;VS.sentBd=key;vsT=performance.now();vsSend({t:'st',bd,sc:score,c})}
+function vsAttack(J){if(!VS||!VS.started)return;const han=J.ym?J.ym*13:J.han;VS.carry+=han;const n=Math.floor(VS.carry/2);VS.carry%=2;if(!n)return;
+  const tg=[...VS.alive].filter(id=>id!==VS.me);if(!tg.length)return;const cnt={};for(let i=0;i<n;i++){const t=tg[rnd(tg.length)];cnt[t]=(cnt[t]||0)+1}
+  Object.entries(cnt).forEach(([to,k])=>vsSend({t:'atk',to,n:k}));setTimeout(()=>floatTxt(COLS*CW/2,ROWS*CH*.82,'黒牌 ×'+n+' 送信！','#ff9a9a',20),400)}
+function vsDropBlack(){if(!VS||!VS.pend)return true;let n=Math.min(8,VS.pend);VS.pend-=n;const cols=[...Array(COLS).keys()].sort(()=>Math.random()-.5);let k=0;
+  while(n>0){const open=cols.filter(c=>!grid[0][c]);if(!open.length)return false;const c=open[k++%open.length];let r=ROWS-1;while(r>=0&&grid[r][c])r--;if(r<0)continue;grid[r][c]={id:34,vr:-1-Math.random()*1.5,r};n--}
+  SFX.hard();shake=Math.max(shake,10);refresh();return true}
+function buildOpp(){const o=$('opp');o.innerHTML='';VS.players.filter(p=>p.id!==VS.me).forEach(p=>{const d=document.createElement('div');d.className='op';d.dataset.id=p.id;d.innerHTML='<div class="frame f-'+esc(p.sk&&p.sk.frame||'walnut')+'"><canvas></canvas></div><div class="on"><b></b><span>0</span></div>';d.querySelector('b').textContent=p.nm;o.appendChild(d)})}
+function drawOpp(){if(!VS)return;document.querySelectorAll('#opp .op').forEach(d=>{const id=d.dataset.id,p=VS.players.find(q=>q.id===id)||{},st=VS.st[id]||{},cv=d.querySelector('canvas'),sk=p.sk||{};
+  const w=Math.floor(d.clientWidth-8),cw=Math.max(5,Math.floor(w/COLS)),ch=Math.round(cw*RATIO);if(cv.width!==cw*COLS*DPR){cv.width=cw*COLS*DPR;cv.height=ch*ROWS*DPR;cv.style.width=cw*COLS+'px';cv.style.height=ch*ROWS+'px'}
+  const g=cv.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);const BT=BTH[sk.board]||BTH.green,gr=g.createRadialGradient(cw*4,ch*3,4,cw*4,ch*5,ch*8);gr.addColorStop(0,BT[0]);gr.addColorStop(1,BT[1]);g.fillStyle=gr;g.fillRect(0,0,cw*COLS,ch*ROWS);
+  const tk=TSK[sk.tile]?sk.tile:'std',bd=st.bd||'';for(let i=0;i<Math.min(80,bd.length);i++){const ch2=bd.charCodeAt(i)-48;if(ch2>=0&&ch2<=34)tile(g,(i%COLS)*cw,Math.floor(i/COLS)*ch,cw,ch,ch2,null,tk)}
+  if(Array.isArray(st.c)&&st.c.length===3){const[x,y,i]=st.c.map(v=>v|0);if(i>=0&&i<34)tile(g,x*cw,y*ch,cw,ch,i,.85,tk)}
+  if(st.dead){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,cw*COLS,ch*ROWS);g.fillStyle='#ff8a8a';g.font='900 '+cw*1.6+'px "Zen Maru Gothic"';g.textAlign='center';g.fillText('終了',cw*4,ch*5)}
+  d.querySelector('span').textContent=(st.sc||0).toLocaleString();d.classList.toggle('dead',!!st.dead)})}
+// ---- オンラインランキング（Firebase Realtime Database の REST API）----
+const RANK_URL=(document.querySelector('meta[name="rakupai-ranking"]')||{}).content||'';
+function rankOn(){return /^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)\/?$/.test(RANK_URL)}
+async function rankSubmit(sc){if(!rankOn()||sc<=0||tutOn)return null;if(!S.pid){S.pid=[...Array(16)].map(()=>'abcdefghijklmnopqrstuvwxyz0123456789'[rnd(36)]).join('');save()}
+  try{if(sc>(S.rankBest||0)){const body={nm:(S.name||'名無し').slice(0,12),sc,rk:RANKS[rankIdx()][0],t:Date.now()};const r=await fetch(RANK_URL.replace(/\/$/,'')+'/rank/'+S.pid+'.json',{method:'PUT',body:JSON.stringify(body)});if(r.ok){S.rankBest=sc;save()}}
+    const list=await rankFetch();const i=list.findIndex(x=>x.id===S.pid);return i>=0?i+1:null}catch(e){return null}}
+async function rankFetch(){const r=await fetch(RANK_URL.replace(/\/$/,'')+'/rank.json?orderBy=%22sc%22&limitToLast=100');if(!r.ok)throw new Error('http '+r.status);const d=await r.json()||{};
+  return Object.entries(d).map(([id,v])=>({id,nm:String(v&&v.nm||'名無し').slice(0,12),sc:+(v&&v.sc)||0,rk:String(v&&v.rk||'').slice(0,4)})).sort((a,b)=>b.sc-a.sc)}
+async function rankTab(){const hb=$('hb');if(!rankOn()){hb.innerHTML='<h3>オンラインランキング</h3><p>ランキングの保存先がまだ設定されていません。</p><p style="color:#9fb8ab;font-size:13px">設定すると、全プレイヤーの最高スコア上位100人がここに表示されます。</p>';return}
+  hb.innerHTML='<h3>オンラインランキング</h3><p>読み込み中…</p>';try{const L=await rankFetch();if(curTab!=='ランキング')return;
+    hb.innerHTML='<h3>オンラインランキング</h3><p style="color:#9fb8ab;font-size:13px">名前：<b id="rkNm"></b>（オンライン対戦の画面で変えられます）</p><table>'+(L.length?L.map((x,i)=>'<tr class="'+(x.id===S.pid?'cur':'')+'"><td>'+(i+1)+'位　'+esc(x.nm)+' <small style="color:#9fb8ab">'+esc(x.rk)+'</small></td><td>'+x.sc.toLocaleString()+'点</td></tr>').join(''):'<tr><td>まだ記録がありません</td><td></td></tr>')+'</table>';$('rkNm').textContent=S.name||'名無し'}
+  catch(e){hb.innerHTML='<h3>オンラインランキング</h3><p>読み込めませんでした。通信状況を確認してください。</p>'}}
+$('vsB').onclick=()=>{initAudio();vsOpen()};$('vsClose').onclick=vsClose;$('vsMake').onclick=vsCreate;$('vsJoin').onclick=vsJoin;$('vsGo').onclick=vsStartGame;$('vsLeaveB').onclick=()=>{vsLeave();vsStatus('部屋を出ました')};
+$('vsExit').onclick=()=>{vsLeave();$('vsRes').hidden=true;$('vsExit').hidden=true;$('go').disabled=false;$('go').textContent='スタート'};
+setInterval(()=>{vsTick()},120);
+
 // ---- 案内役キャラクター「リン」とチュートリアル ----
 function RIN(f){f=f||'normal';const H='#2b1d33',SK='#fbe3d3';
   const eyes=f==='smile'?'<path d="M35 55 Q40 49.5 45 55 M55 55 Q60 49.5 65 55" stroke="#3a2630" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
@@ -896,7 +1078,7 @@ function tutShow(){const st=TUT[tutI];$('tutch').innerHTML=RIN((st.play===1&&tut
   $('tutbg').hidden=!!st.play;tutHi(st.play===2&&!tutCleared?(state==='select'&&selM?'bTsu':state==='play'?'bTsu':null):null);tutPos()}
 function tutBoard(){const g=[...Array(ROWS)].map(()=>Array(COLS).fill(null));g[9][5]={id:2,vr:9,r:9};g[9][6]={id:3,vr:9,r:9};return g}
 function tutBegin(){if(state==='select'||state==='kansel'){selM=[];selPs=[];selX=null;app.classList.remove('sel')}
-  tutOn=true;tutTile=4;tutHold=true;tutCleared=false;tutOk=false;tutI=0;initAudio();start();grid=tutBoard();refresh();
+  tutOn=true;tutTile=4;tutHold=true;tutCleared=false;tutOk=false;tutI=0;if(ac)initAudio();start();grid=tutBoard();refresh();
   $('tut').hidden=false;tutShow();clearInterval(tutTk);tutTk=setInterval(tutTick,120)}
 function tutGo(i){tutI=i;const st=TUT[i];
   if(st.play===1){tutOk=false;tutHold=false;if(!cur)spawn()}
@@ -909,8 +1091,8 @@ function tutLocked(){if(TUT[tutI].play===1&&live>0&&!tutOk){tutOk=true;tutHold=t
 function tutEnd(play){tutOn=false;tutTile=null;tutHold=false;clearInterval(tutTk);tutHi(null);$('tut').hidden=true;$('tutbg').hidden=true;S.tutDone=1;save(true);
   if(play){start();return}
   state='title';cur=null;grid=null;queue=[];selM=[];selPs=[];selX=null;dying=null;fx=[];txt=[];closeReveal();app.classList.remove('sel');score=0;shown=0;$('sc').textContent='0';
-  $('ovT').innerHTML=ovKeep.t;$('ovP').innerHTML=ovKeep.p;$('go').textContent=ovKeep.g;$('ovL').hidden=false;$('ov').hidden=false;metaLine();drawNext();drawRiver();ui()}
-$('tNext').onclick=()=>{const st=TUT[tutI];if(st.last)return tutEnd(true);tutGo(tutI+1)};
+  $('ovT').innerHTML=ovKeep.t;$('ovP').innerHTML=ovKeep.p;$('go').textContent=ovKeep.g;$('ovL').hidden=false;$('res').hidden=true;$('ov').hidden=false;metaLine();drawNext();drawRiver();ui()}
+$('tNext').onclick=()=>{initAudio();const st=TUT[tutI];if(st.last)return tutEnd(true);tutGo(tutI+1)};
 $('tSkip').onclick=()=>tutEnd(false);
 $('tutB').onclick=()=>tutBegin();
 addEventListener('resize',()=>{if(tutOn)tutPos()});
@@ -919,7 +1101,7 @@ if(!S.tutDone)setTimeout(()=>{if(state==='title'&&!S.tutDone)tutBegin()},400);
 // テスト用フック
 window.__rk={get state(){return state},get score(){return score},get cur(){return cur},get CW(){return CW},get CH(){return CH},get discards(){return discards.length},get selM(){return selM.length},get selP(){return selPs.length===1&&selM.length===4},get selPs(){return selPs.length},get qh(){return [qhP,qhC]},koks(){return findKok().length},get last(){return lastRes},
   set(rows){grid=rows.map((row,r)=>row.map(id=>id==null?null:{id,vr:r,r}));if(cur){cur.y=0;cur.vy=0}lastTile=null;combo=0;dropsSince=99;refresh()},count(){return grid.flat().filter(Boolean).length},grid(){return grid.map(r=>r.map(t=>t?t.id:null))},cands(){return findAll().M.length},
-  skip(){closeReveal()},get S(){return S},addPts(n){S.pts+=n;save()},best(n){return bestHand(n)},setDora(a){dora=a;drawDora()},selCells(){return selM.flatMap(m=>kset(m))},get tut(){return tutOn?tutI:-1},get dora(){return dora.length},kanC(){return findAll().Q.length},rec(){recommend()},rank(){return RANKS[rankIdx()][0]},yaku(M,P,ctx){return evalYaku(M,P,ctx||{})},pts(r,n){return pointsOf(r,n)}};
+  skip(){closeReveal()},get S(){return S},addPts(n){S.pts+=n;save()},best(n){return bestHand(n)},setDora(a){dora=a;drawDora()},selCells(){return selM.flatMap(m=>kset(m))},get tut(){return tutOn?tutI:-1},get vs(){return VS?{code:VS.code,players:VS.players.length,started:VS.started,pend:VS.pend,alive:VS.alive.size,opp:Object.keys(VS.st).length}:null},vsAtk(h){vsAttack({han:h,ym:0})},die(){over()},get dora(){return dora.length},kanC(){return findAll().Q.length},rec(){recommend()},rank(){return RANKS[rankIdx()][0]},yaku(M,P,ctx){return evalYaku(M,P,ctx||{})},pts(r,n){return pointsOf(r,n)}};
 ui();
 }
 </script>
