@@ -119,6 +119,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 .ann b{display:block;font:800 20px "Shippori Mincho B1",serif;color:var(--gold)}.ann small{font-size:12px;color:#fff}
 .ann.big{border-width:3px;animation:ann 2.6s ease-out forwards,rainbowB 1s linear infinite}.ann.big b{font-size:24px;background:linear-gradient(90deg,#ff6b6b,#ffd56b,#7bff9c,#6bd5ff,#c08bff);-webkit-background-clip:text;background-clip:text;color:transparent}
 @keyframes ann{from{opacity:0;transform:translateY(-12px) scale(.8)}12%{opacity:1;transform:none}85%{opacity:1}to{opacity:0}}
+.app.idle .status,.app.idle .river,.app.idle .btns{display:none}
 .tsu.hot{background:linear-gradient(#ffcf5a,#e2533a);animation:glow .7s ease-in-out infinite}
 .meta{font-size:13px;color:var(--gold)}
 .res{width:100%;max-width:320px;background:#ffffff0a;border:1px solid #f2c14e55;border-radius:12px;padding:8px 12px;text-align:left;font-size:13px}.res[hidden]{display:none}
@@ -149,7 +150,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 .tutch{width:96px;height:112px;flex:none;filter:drop-shadow(0 4px 8px #000a)}.tutch svg{width:100%;height:100%;display:block;animation:bob 2.6s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-3px)}}
 .tutsay{position:relative;flex:1;min-width:0;background:#fffaf0;color:#2a1f14;border-radius:14px;padding:8px 12px 8px;box-shadow:0 6px 18px #000b;border:2px solid #f2c14e}
-.tutsay::before{content:"";position:absolute;left:-10px;bottom:24px;border:8px solid transparent;border-right:10px solid #f2c14e;border-left:0}
+.tutsay-old::before{content:"";position:absolute;left:-10px;bottom:24px;border:8px solid transparent;border-right:10px solid #f2c14e;border-left:0}
 .tutnm{font:900 13px "Zen Maru Gothic";color:#1f8a63}.tutnm small{float:right;color:#9a8a70;font-weight:700}
 .tuttx{font-size:14px;line-height:1.55;margin:3px 0 6px;max-height:42vh;overflow:auto}.tuttx b{color:#c2301c}.tuttx .ex{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.tuttx .ex div{display:flex}.tuttx img{width:20px;height:25px;display:block}
 .tuttx .go{display:block;margin-top:2px;color:#1f6fb8;font-weight:900}
@@ -157,7 +158,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 .tutbt{display:flex;justify-content:flex-end;gap:8px}
 .tutbt button{min-height:38px;padding:0 16px;border-radius:19px;font:900 14px "Zen Maru Gothic";cursor:pointer}
 .tsk{background:transparent;border:1px solid #c9b994;color:#7a6a50}.tnx{border:0;background:var(--red);color:#fff;box-shadow:0 3px 0 #7a2012}.tnx[hidden]{display:none}
-.tutHi{position:relative;z-index:26;animation:tutHi 1s ease-in-out infinite!important;outline:3px solid #ffe08a;outline-offset:2px}
+.tutHi{position:relative;z-index:26;background-color:inherit;animation:tutHi 1s ease-in-out infinite!important;outline:3px solid #ffe08a;outline-offset:2px}
 @keyframes tutHi{50%{box-shadow:0 0 0 6px #ffe08a66,0 0 22px #ffe08a}}
 .rin .eye{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
 @keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
@@ -209,7 +210,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
     <div class="opp" id="opp"></div>
   </div>
   <div class="status" id="st">スタートを押してください</div>
-  <div class="river"><div class="lbl">捨て牌<b id="dc">0/18</b></div><canvas id="rv"></canvas></div>
+  <div class="river" id="rvw"><div class="lbl">捨て牌<b id="dc">0/18</b></div><canvas id="rv"></canvas></div>
   <div class="btns"><button class="btn dis" id="bDis">捨てる</button><button class="btn qh" id="bQh"><span>清河</span><small id="qhT">0/5</small></button><button class="btn kan" id="bKan">カン</button><button class="btn tsu" id="bTsu">ツモ</button></div>
 </div>
 <div class="help" id="help" hidden>
@@ -229,7 +230,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
   </div>
 </div>
 <div class="tutbg" id="tutbg" hidden></div>
-<div class="tut" id="tut" hidden><div class="tutbox"><div class="tutch" id="tutch"></div><div class="tutsay"><div class="tutnm">リン<small id="tutPg"></small></div><div class="tuttx" id="tutTx"></div><div class="tutbt"><button class="tsk" id="tSkip">スキップ</button><button class="tnx" id="tNext">次へ</button></div></div></div></div>
+<div class="tut" id="tut" hidden><div class="tutbox"><div class="tutsay"><div class="tutnm">チュートリアル<small id="tutPg"></small></div><div class="tuttx" id="tutTx"></div><div class="tutbt"><button class="tsk" id="tSkip">スキップ</button><button class="tnx" id="tNext">次へ</button></div></div></div></div>
 <script>
 {
 const COLS=8,ROWS=10,RATIO=1.24,FALL=950,SOFT=190,LOCK=380,MAXDIS=18;
@@ -546,6 +547,7 @@ function gravity(){for(let c=0;c<COLS;c++){let w=ROWS-1;for(let r=ROWS-1;r>=0;r-
 function settled(){for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){const t=grid[r][c];if(t&&t.vr<r-1e-3)return false}return true}
 // ---- 表示 ----
 function ui(){
+  app.classList.toggle('idle',(state==='title'||state==='over')&&!tutOn);
   const q=$('bQh');q.style.setProperty('--g',(qhP/5*100)+'%');q.classList.toggle('full',qhC>0);$('qhT').textContent=qhC?'×'+qhC+(qhC<3?'　'+qhP+'/5':''):qhP+'/5';q.disabled=state!=='play'||qhC<1||!discards.length;
   const d=$('dc');d.textContent=discards.length+'/'+MAXDIS;d.classList.toggle('full',discards.length>=MAXDIS);
   const sel=state==='select';$('bDis').textContent=sel?'おすすめ':'捨てる';$('bDis').classList.toggle('rec',sel);$('bDis').disabled=sel?!(cands.length||pairs.length||koks.length):(state!=='play'||discards.length>=MAXDIS);
@@ -751,7 +753,7 @@ $('bTsu').onclick=tsumo;$('bDis').onclick=()=>state==='select'?recommend():disca
 const mb=$('mut');mb.classList.toggle('off',muted);mb.onclick=()=>{muted=!muted;mb.classList.toggle('off',muted);try{localStorage.setItem('rakupai-mute',muted?'1':'0')}catch(e){}if(!muted){initAudio();SFX.pick(3)}};
 // ---- スワイプ操作 ----
 let Gs=null;
-wrap.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button,.ov'))return;
+wrap.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('button,.ov,input'))return;
   if(state==='settle'&&revealUntil>clock){closeReveal();return}
   try{wrap.setPointerCapture(e.pointerId)}catch(_){}const now=performance.now();
   Gs={id:e.pointerId,x0:e.clientX,y0:e.clientY,yH:e.clientY,col0:cur?cur.x:0,uid:cur?cur.uid:-1,lastH:-1e9,smp:[[e.clientX,e.clientY,now]],max:0,dead:state!=='play'||!cur||paused}});
@@ -770,7 +772,7 @@ function endG(e){if(!Gs||e.pointerId!==Gs.id)return;soft=false;
   if((state==='select'||state==='kansel')&&Gs.max<14){const r=bd.getBoundingClientRect(),R2=Math.floor((e.clientY-r.top)/CH),C2=Math.floor((e.clientX-r.left)/CW);state==='select'?tapCell(R2,C2):kanTap(R2,C2)}
   Gs=null}
 wrap.addEventListener('pointerup',endG);wrap.addEventListener('pointercancel',endG);
-document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.wrap'))e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.wrap')&&!e.target.closest('.ov'))e.preventDefault()},{passive:false});
 addEventListener('keydown',e=>{if(!$('help').hidden){if(e.code==='Escape')closeHelp();return}const k=e.code;if(k==='ArrowLeft')move(-1);else if(k==='ArrowRight')move(1);else if(k==='ArrowDown')keySoft=true;else if(k==='Space'&&!e.repeat)hardDrop();else if((k==='KeyT'||k==='Enter')&&!e.repeat)tsumo();else if(k==='KeyD'&&!e.repeat)discard();else return;e.preventDefault()});
 addEventListener('keyup',e=>{if(e.code==='ArrowDown')keySoft=false});
 // ---- 音（WebAudioで合成）----
@@ -882,7 +884,7 @@ const IMG={};function img(id,sk){const k=id+'|'+(sk||S.eq.tile);if(!IMG[k]){cons
 const dgm=rows=>'<div class="dg" style="grid-template-columns:repeat('+rows[0].length+',24px)">'+rows.flat().map(x=>x==null?'<i></i>':x==='c'?'<i class="cc"></i>':img(x)).join('')+'</div>';
 const grp=gs=>'<div class="ex">'+gs.map(g=>'<div>'+g.map(img).join('')+'</div>').join('')+'</div>';
 const TABS={
- '遊び方':()=>`<div class="tutcard">${RIN('smile')}<div><b>はじめての人へ</b><small>リンが実際に操作しながら教えます${state==='play'||state==='select'?'（プレイ中のゲームは終了します）':''}</small><button class="big" id="tutAgain">チュートリアルを見る</button></div></div><h3>目的</h3><p>落ちてくる麻雀牌を積み、<b>面子（めんつ）</b>を作って<b>ツモ</b>で消します。消すほど点数が入り、<b>役</b>がつくと大きく加点。牌が一番上まで積み上がると終わりです。</p>
+ '遊び方':()=>`<div class="tutcard"><div><b>はじめての人へ</b><small>実際に操作しながら、ボタンや機能をひとつずつ説明します${state==='play'||state==='select'?'（プレイ中のゲームは終了します）':''}</small><button class="big" id="tutAgain">チュートリアルを見る</button></div></div><h3>目的</h3><p>落ちてくる麻雀牌を積み、<b>面子（めんつ）</b>を作って<b>ツモ</b>で消します。消すほど点数が入り、<b>役</b>がつくと大きく加点。牌が一番上まで積み上がると終わりです。</p>
 <h3>操作</h3><div class="card">横にスワイプ：指を動かした分だけ牌が動く<br>素早く下にはらう：一気に落とす<br>ゆっくり下にずらして押さえる：少し速く落ちる<br>捨てる：落下中の要らない牌を捨てる（18枚まで）</div>
 <h3>ツモの流れ</h3><div class="card">1. ツモを押すと時間が止まり、消せる面子が光る<br>2. 消したい面子をタップ（何組でも）。金色が選択中<br>3. もう一度ツモで消去。1組だけでもOK<br>重なっている候補は、同じ牌をもう一度タップで切り替え</div>
 <h3>コンボ</h3><p>前のツモから牌を5枚置くまでに次のツモをすると<b>コンボ</b>。1コンボごとに点数+10%（最大+50%）。</p>
@@ -1035,47 +1037,37 @@ $('vsB').onclick=()=>{initAudio();vsOpen()};$('vsClose').onclick=vsClose;$('vsMa
 $('vsExit').onclick=()=>{vsLeave();$('vsRes').hidden=true;$('vsExit').hidden=true;$('go').disabled=false;$('go').textContent='スタート'};
 setInterval(()=>{vsTick()},120);
 
-// ---- 案内役キャラクター「リン」とチュートリアル ----
-function RIN(f){f=f||'normal';const H='#2b1d33',SK='#fbe3d3';
-  const eyes=f==='smile'?'<path d="M35 55 Q40 49.5 45 55 M55 55 Q60 49.5 65 55" stroke="#3a2630" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
-   :'<g class="eye">'+[40,60].map(x=>'<ellipse cx="'+x+'" cy="55" rx="'+(f==='wow'?5:4.3)+'" ry="'+(f==='wow'?6.4:5.4)+'" fill="#156b5c"/><ellipse cx="'+x+'" cy="56.5" rx="'+(f==='wow'?3:2.5)+'" ry="'+(f==='wow'?3.8:3.2)+'" fill="#0a332c"/><circle cx="'+(x-1.6)+'" cy="52.6" r="1.6" fill="#fff"/><circle cx="'+(x+1.5)+'" cy="57.6" r=".8" fill="#fff"/>').join('')+'</g>';
-  const mouth=f==='smile'?'<path d="M44.5 64.5 Q50 72 55.5 64.5 Z" fill="#c94a4a"/>':f==='wow'?'<ellipse cx="50" cy="66.5" rx="3" ry="3.6" fill="#c94a4a"/>':'<path d="M45.5 65.5 Q50 69 54.5 65.5" stroke="#b5483e" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
-  const brow=f==='wow'?'M34 44.5 Q40 41 45 44 M55 44 Q60 41 66 44.5':'M34 46.5 Q40 44 45 46 M55 46 Q60 44 66 46.5';
-  return '<svg class="rin" viewBox="0 0 100 116" aria-label="案内役のリン">'+
-  '<path d="M17 56 Q12 18 50 13 Q88 18 83 56 L85 82 Q72 88 67 74 L33 74 Q28 88 15 82 Z" fill="'+H+'"/>'+
-  '<rect x="43" y="70" width="14" height="14" rx="4" fill="#efc9b3"/>'+
-  '<path d="M14 116 Q16 88 50 84 Q84 88 86 116 Z" fill="#1d8a62"/><path d="M14 116 Q16 88 50 84 Q84 88 86 116" fill="none" stroke="#f2c14e" stroke-width="2"/>'+
-  '<path d="M39 85 L50 99 L61 85" fill="#fffaf0" stroke="#f2c14e" stroke-width="2.2" stroke-linejoin="round"/>'+
-  '<path d="M50 96 L41 91 L42 102 Z M50 96 L59 91 L58 102 Z" fill="#d83a2a"/><circle cx="50" cy="96" r="2.6" fill="#a82418"/>'+
-  '<ellipse cx="50" cy="52" rx="24" ry="25.5" fill="'+SK+'"/>'+
-  '<ellipse cx="35" cy="62.5" rx="4.2" ry="2.3" fill="#f59a9a" opacity=".55"/><ellipse cx="65" cy="62.5" rx="4.2" ry="2.3" fill="#f59a9a" opacity=".55"/>'+
-  eyes+'<path d="'+brow+'" stroke="'+H+'" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+mouth+
-  '<path d="M25 50 Q25 23 50 21 Q75 23 75 50 Q69 38 62 41 Q58 31 50 37 Q43 30 37 41 Q31 37 25 50 Z" fill="'+H+'"/>'+
-  '<path d="M26 40 Q20 62 27 79 L32 77 Q27 60 30 45 Z M74 40 Q80 62 73 79 L68 77 Q73 60 70 45 Z" fill="'+H+'"/>'+
-  '<path d="M33 27 Q42 21 52 23" stroke="#5a4466" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".8"/>'+
-  '<g transform="rotate(16 69 31)"><rect x="63.5" y="24" width="11" height="14" rx="2.2" fill="#fffdf5" stroke="#1aa982" stroke-width="1.6"/><text x="69" y="34.6" font-size="9.5" font-weight="900" text-anchor="middle" fill="#d83a2a" font-family="serif">中</text></g>'+
-  '</svg>'}
+// ---- チュートリアル ----
 let tutI=0,tutTk=0,tutOk=false;
 const tI=a=>'<div class="ex">'+a.map(g=>'<div>'+g.map(id=>img(id)).join('')+'</div>').join('')+'</div>';
 const TUT=[
- {f:'smile',t:()=>'はじめまして！案内役の<b>リン</b>です。<br>麻雀を知らなくても大丈夫。1分くらいで遊び方を覚えちゃいましょう！'},
+ {t:()=>'<b>ラクパイ</b>へようこそ！<br>麻雀を知らなくても大丈夫。牌の見方から、ボタンや機能の使い方まで、実際に操作しながら覚えましょう。'},
  {f:'normal',t:()=>'使うのは<b>麻雀牌</b>。数字のついた牌が3種類あります。左上の小さな数字が目印です。'+tI([[0,1,2,3,4,5,6,7,8],[9,10,11,12,13,14,15,16,17],[18,19,20,21,22,23,24,25,26]])},
  {f:'normal',t:()=>'数字のない牌は<b>字牌（じはい）</b>。東・南・西・北と、白・發・中の7種類です。'+tI([[27,28,29,30],[31,32,33]])},
  {f:'smile',t:()=>'牌を<b>3枚のセット</b>にするのがこのゲームの基本。セットを<b>面子（めんつ）</b>と呼びます。<br>・同じ種類で数字が続く3枚＝<b>順子</b>'+tI([[2,3,4],[19,20,21]])+'・まったく同じ牌3枚＝<b>刻子</b>'+tI([[13,13,13],[33,33,33]])},
  {f:'wow',t:()=>'しかも<b>縦・横・斜め</b>、どの向きでもくっついていればOK。曲がっていても、数字の順番がバラバラでも面子になります！'},
  {f:'normal',play:1,t:()=>tutOk?'ばっちり！<b>面子ができると牌が光ります。</b>':'練習！落ちてくる<b>五萬</b>を、下の<b>三萬・四萬</b>の隣に置いてみて。<span class="go">横スワイプで移動、素早く下にはらうと一気に落ちます</span>'},
  {f:'normal',play:2,t:()=>tutCleared?'やったね！面子が消えて<b>点数</b>が入りました。':state==='select'?(selM?'金色になったね。<b>もう一度ツモ</b>で消しちゃいましょう！':'時間が止まりました。<b>光っている牌をタップ</b>して選んでね。'):'面子は自動では消えません。<b>ツモ</b>ボタンを押して消しましょう！'},
- {f:'smile',t:()=>'面子は<b>何組でも同時に</b>選んで消せます。そして特別な組み合わせで消すと<b>役</b>がついて点数が大きくアップ！<br>たとえば面子4組＋同じ牌2枚を一度に消すと<b>四面一頭</b>で8,000点です。'+tI([[0,1,2],[12,13,14],[22,22,22],[27,27,27],[33,33]])},
- {f:'wow',t:()=>'組み合わせを考えるのが難しいときは、ツモ中に出る<b>おすすめ</b>ボタン。いちばん点数が高くなる選び方を自動で選んでくれます！'},
- {f:'normal',t:()=>'困ったときのボタンも覚えておいてね。<br>・<b>捨てる</b>：落ちている牌を捨てる（18枚まで）<br>・<b>清河</b>：面子を5組消すごとに、捨て牌をリセット<br>・<b>カン</b>：同じ牌4枚がつながったら押せる。<b>ドラ</b>（入れると点数が上がる牌）が増えます'},
- {f:'smile',t:()=>'牌がいちばん上まで積み上がったらゲーム終了。<br>役の一覧は<b>≡メニュー</b>でいつでも見られます。それじゃ、がんばってね！',last:1}
+ {t:()=>'面子は<b>何組でも同時に</b>選んで消せます。特別な組み合わせで消すと<b>役</b>がついて点数が大きくアップ！<br>たとえば面子4組＋同じ牌2枚を一度に消すと<b>四面一頭</b>で8,000点です。'+tI([[0,1,2],[12,13,14],[22,22,22],[27,27,27],[33,33]])},
+ {hi:'bTsu',t:()=>'<b>ツモ</b>ボタン：1回目で時間が止まり、消せる面子が光ります。タップで選んで、2回目で消去。何も選ばずに押すと元に戻ります。消せる面子があるときはボタンが光り、高い役が作れるときは<b>ツモ可能！</b>のお知らせが出ます。'},
+ {hi:'bDis',t:()=>'ツモ中は左下が<b>おすすめ</b>ボタンになります。押すと、いちばん点数が高くなる組み合わせを自動で選びます。迷ったら押してみて！'},
+ {hi:['bDis','rvw'],t:()=>'ふだんの左下は<b>捨てる</b>ボタン。落ちている牌が要らないときに押すと、その牌を捨てて次の牌に進みます。捨てた牌は<b>捨て牌</b>の欄に並び、<b>18枚</b>まで捨てられます。'},
+ {hi:'bQh',t:()=>'<b>清河（チンホー）</b>ボタン：面子を<b>5組</b>消すごとにゲージが1回分たまり（最大3回分）、押すと捨て牌を全部リセットできます。四面一頭で消したときも捨て牌はリセットされます。'},
+ {hi:['bKan','dr'],t:()=>'<b>カン</b>ボタン：同じ牌<b>4枚</b>がつながると光ります。押して4枚を選ぶと消えて、<b>ドラ</b>が1枚増えます（点数は入りません）。ドラと同じ牌は金色に光り、役があるときに一緒に消すと1枚1翻アップ。'},
+ {hi:'nx',t:()=>'上の<b>NEXT</b>には、次に落ちてくる牌が5枚先まで表示されます。先を見て置き場所を考えましょう。盤面の下に出る半透明の牌（ゴースト）は、今の牌が落ちる場所です。'},
+ {hi:'sc',t:()=>'<b>点数</b>は右上。前のツモから牌を5枚置くまでに次のツモをすると<b>コンボ</b>になり、1コンボごとに+10%（最大+50%）。3コンボ以上だと<b>連環和</b>の役もつきます。'},
+ {hi:'hlp',t:()=>'<b>≡（メニュー）</b>ボタン：遊び方・牌と面子・点数表・<b>役一覧</b>・<b>役図鑑</b>（一度成立させた役が登録される）・<b>段位</b>・<b>実績</b>・<b>ショップ</b>・ランキングが見られます。開いている間はゲームが止まります。'},
+ {hi:['mut','rs'],t:()=>'<b>音</b>ボタンで効果音のオン・オフ。<b>リスタート</b>は2回続けて押すと最初からやり直せます（押し間違い防止）。'},
+ {t:()=>'点数をためると<b>段位</b>が上がり（5級→…→十段→雀聖→雀神）、50点ごとに1pt手に入ります。ptは<b>ショップ</b>で牌・盤面・木枠・ツモ演出・役満演出のデザインに使えます。'},
+ {t:()=>'スタート画面の<b>オンライン対戦</b>では、部屋コードで2〜4人と対戦できます。役をつけてツモすると、相手の盤面に<b>黒牌</b>（面子にならない邪魔な牌）が降ります。黒牌は隣の牌をツモで消すと一緒に消えます。'},
+ {last:1,t:()=>'牌がいちばん上まで積み上がったらゲーム終了。終わるとリザルトが出ます。このチュートリアルは、スタート画面や≡メニューの「遊び方」からいつでも見直せます。それでは、スタート！'}
 ];
 const ovKeep={t:$('ovT').innerHTML,p:$('ovP').innerHTML,g:$('go').textContent};
-function tutPos(){const box=$('tut'),cp=!!TUT[tutI].play;box.classList.toggle('cp',cp);const b=document.querySelector('.btns').getBoundingClientRect();box.style.top='';box.style.bottom=Math.max(8,innerHeight-b.top+6)+'px'}
-function tutHi(id){document.querySelectorAll('.tutHi').forEach(e=>e.classList.remove('tutHi'));if(id)$(id).classList.add('tutHi')}
-function tutShow(){const st=TUT[tutI];$('tutch').innerHTML=RIN((st.play===1&&tutOk)||(st.play===2&&tutCleared)?'smile':st.f);$('tutTx').innerHTML=st.t();$('tutPg').textContent=(tutI+1)+' / '+TUT.length;
+function tutPos(){const box=$('tut'),st=TUT[tutI],cp=!!st.play;box.classList.toggle('cp',cp);if(!cp&&[].concat(st.hi||[]).some(i=>{const e=$(i);return e&&e.getBoundingClientRect().top>innerHeight*.45})){box.style.bottom='';box.style.top='8px';return}const b=document.querySelector('.btns').getBoundingClientRect();box.style.top='';box.style.bottom=Math.max(8,innerHeight-b.top+6)+'px'}
+function tutHi(id){document.querySelectorAll('.tutHi').forEach(e=>e.classList.remove('tutHi'));[].concat(id||[]).forEach(i=>{const e=$(i);if(e)e.classList.add('tutHi')})}
+function tutShow(){const st=TUT[tutI];$('tutTx').innerHTML=st.t();$('tutPg').textContent=(tutI+1)+' / '+TUT.length;
   const done=st.play===1?tutOk:st.play===2?tutCleared:true;$('tNext').hidden=!done;$('tNext').textContent=st.last?'ゲームを始める':'次へ';
-  $('tutbg').hidden=!!st.play;tutHi(st.play===2&&!tutCleared?(state==='select'&&selM?'bTsu':state==='play'?'bTsu':null):null);tutPos()}
+  $('tutbg').hidden=!!st.play;tutHi(st.play===2&&!tutCleared?(state==='select'&&selM?'bTsu':state==='play'?'bTsu':null):st.hi||null);tutPos()}
 function tutBoard(){const g=[...Array(ROWS)].map(()=>Array(COLS).fill(null));g[9][5]={id:2,vr:9,r:9};g[9][6]={id:3,vr:9,r:9};return g}
 function tutBegin(){if(state==='select'||state==='kansel'){selM=[];selPs=[];selX=null;app.classList.remove('sel')}
   tutOn=true;tutTile=4;tutHold=true;tutCleared=false;tutOk=false;tutI=0;if(ac)initAudio();start();grid=tutBoard();refresh();
@@ -1087,7 +1079,7 @@ function tutGo(i){tutI=i;const st=TUT[i];
 let tutLast='';
 function tutTick(){if(!tutOn)return;const st=TUT[tutI];if(!st.play)return;const h=st.t()+'|'+state+'|'+selM.length;if(h!==tutLast){tutLast=h;tutShow()}}
 function tutLocked(){if(TUT[tutI].play===1&&live>0&&!tutOk){tutOk=true;tutHold=true;SFX.fanfare(1);setTimeout(()=>{if(tutOn&&tutI===5)tutGo(6)},1400)}
-  else if(TUT[tutI].play===1&&!tutOk)setTimeout(()=>{if(tutOn&&!tutOk){$('tutch').innerHTML=RIN('wow');$('tutTx').innerHTML='おしい！三萬か四萬の<b>すぐ隣（斜めでもOK）</b>に置いてみて。'}},50)}
+  else if(TUT[tutI].play===1&&!tutOk)setTimeout(()=>{if(tutOn&&!tutOk){$('tutTx').innerHTML='おしい！三萬か四萬の<b>すぐ隣（斜めでもOK）</b>に置いてみて。'}},50)}
 function tutEnd(play){tutOn=false;tutTile=null;tutHold=false;clearInterval(tutTk);tutHi(null);$('tut').hidden=true;$('tutbg').hidden=true;S.tutDone=1;save(true);
   if(play){start();return}
   state='title';cur=null;grid=null;queue=[];selM=[];selPs=[];selX=null;dying=null;fx=[];txt=[];closeReveal();app.classList.remove('sel');score=0;shown=0;$('sc').textContent='0';
