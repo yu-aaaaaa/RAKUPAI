@@ -988,11 +988,18 @@ function fbConnect(base,cid){base=base.replace(/\/$/,'');const P=t=>base+'/'+t.r
       if(ret){fetch(P(t),{method:o==null?'DELETE':'PUT',body:o==null?undefined:JSON.stringify(o)}).catch(()=>{});return true}
       fetch(P(t),{method:'POST',body:JSON.stringify({d:o,t:Date.now()})}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.name)M.mine.push([t,j.name,Date.now()])}).catch(()=>{});return true},
     sub(t){if(M.closed)return;if(/\/room$/.test(t)){fetch(P(t)).then(r=>r.ok?r.json():null).then(d=>{if(d&&M.onmsg)M.onmsg(t,d)}).catch(()=>{});return}
-      const es=new EventSource(P(t));let first=true,errs=0;M.es.push(es);
-      es.addEventListener('put',ev=>{errs=0;let j;try{j=JSON.parse(ev.data)}catch(e){return}if(!j||j.path==='/'){first=false;return}const d=j.data;if(!d||typeof d!=='object'||!('d' in d))return;
-        const key=j.path.slice(1);if(M.isHostSub&&t.endsWith('/h'))M.seen.push([t,key,Date.now()]);if(M.onmsg)try{M.onmsg(t,d.d)}catch(e){console.error(e)}});
-      es.addEventListener('patch',()=>{});es.addEventListener('cancel',()=>{M.close();M.onclose&&M.onclose()});
-      es.onerror=()=>{if(M.closed)return;if(es.readyState===2||++errs>=4){M.close();M.onclose&&M.onclose()}}},
+      const got=(key,d)=>{if(!d||typeof d!=='object'||!('d' in d))return;if(M.isHostSub&&t.endsWith('/h'))M.seen.push([t,key,Date.now()]);if(M.onmsg)try{M.onmsg(t,d.d)}catch(e){console.error(e)}};
+      // うまく受け取れないとき（iPhone等）は0.6秒ごとに取りに行く方式に切り替え
+      const poll=async()=>{if(M.closed)return;M.polling=1;const q=u=>fetch(P(t)+'?orderBy=%22%24key%22'+u).then(r=>{if(!r.ok)throw 0;return r.json()});let last=null,fails=0;
+        while(!M.closed){try{if(last===null){const j=await q('&limitToLast=1')||{};last=Object.keys(j).sort().pop()||''}
+            else{const j=await q((last?'&startAt=%22'+encodeURIComponent(last)+'%22':'')+'&limitToFirst=60')||{};Object.keys(j).sort().forEach(k=>{if(k>last){last=k;got(k,j[k])}})}fails=0}
+          catch(e){if(++fails>=10){M.close();M.onclose&&M.onclose();return}}await wait(600)}};
+      if(QS.get('fbpoll')){poll();return}
+      const es=new EventSource(P(t));let first=true,errs=0,alive=false,sw=false;M.es.push(es);const toPoll=()=>{if(sw||M.closed)return;sw=true;try{es.close()}catch(_){}poll()};
+      setTimeout(()=>{if(!alive)toPoll()},4000);
+      es.addEventListener('put',ev=>{alive=true;errs=0;let j;try{j=JSON.parse(ev.data)}catch(e){return}if(!j||j.path==='/'){first=false;return}got(j.path.slice(1),j.data)});
+      es.addEventListener('keep-alive',()=>{alive=true});es.addEventListener('patch',()=>{alive=true});es.addEventListener('cancel',()=>toPoll());
+      es.onerror=()=>{if(M.closed||sw)return;if(es.readyState===2||++errs>=3)toPoll()}},
     // 読み終わった古いメッセージを消す（ホストだけ）
     sweep(){const now=Date.now(),old=[];[M.mine,M.seen].forEach(L=>{while(L.length&&now-L[0][2]>15000)old.push(L.shift())});if(!old.length)return;
       const by={};old.forEach(([t,k])=>{(by[t]=by[t]||{})[k]=null});Object.entries(by).forEach(([t,o])=>fetch(P(t),{method:'PATCH',body:JSON.stringify(o)}).catch(()=>{}))},
@@ -1043,8 +1050,8 @@ async function vsJoin0(){S.name=($('vsName').value||'').trim().slice(0,12)||'プ
   vsStatus('部屋を探しています…');const me=newId();let any=false;const why=[];
   for(const u of netUrls()){let M;vsStatus('部屋を探しています…（'+(why.length+1)+'/'+netUrls().length+'）');try{M=await mqConnect(u,me)}catch(e){why.push(mqTag(u,e));continue}why.push('ok');any=true;const room=await mqRoom(M,code,3500);if(!room){M.close();continue}
     vsSetup(M,false,code,me,String(room.host));vsStatus('ホストに接続しています…');
-    for(let k=0;k<3&&VS&&VS.me===me&&!VS.inRoom;k++){vsSend({t:'hello',...myInfo()});for(let w=0;w<20&&VS&&VS.me===me&&!VS.inRoom;w++)await wait(150)}
-    if(VS&&VS.me===me&&!VS.inRoom){vsKill();vsStatus('ホストから応答がありません。部屋コードを確かめてください');vsRender()}return}
+    for(let k=0;k<5&&VS&&VS.me===me&&!VS.inRoom;k++){vsSend({t:'hello',...myInfo()});for(let w=0;w<27&&VS&&VS.me===me&&!VS.inRoom;w++)await wait(150)}
+    if(VS&&VS.me===me&&!VS.inRoom){vsKill();vsStatus('ホストから応答がありません。部屋を作った人の画面が開いたままか確かめてください（iPhoneは裏のタブが止まります）');vsRender()}return}
   mqWhy=why.filter(x=>x!=='ok').join(' ');vsStatus(any?'部屋が見つかりませんでした':netErrW())}
 function vsSetup(M,isHost,code,me,hostId){const R=TP+code;
   VS={mq:M,R,isHost,code,me,hostId,conns:new Map(),players:isHost?[{id:me,...myInfo()}]:[],started:false,alive:new Set(),carry:0,pend:0,st:{},order:[],sentBd:'',seen:{},gone:{},hold:{},out:[],recon:false,lastEnd:null,inRoom:isHost,beat:0,warn:false};
