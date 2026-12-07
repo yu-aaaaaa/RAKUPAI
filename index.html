@@ -973,7 +973,7 @@ applySkin();metaLine();
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const QS=new URLSearchParams(location.search);
 // 通信：公開MQTTブローカー経由のサーバー中継（WebSocket）。ホストが中継役、部屋コードで参加
-const MQ_URLS=QS.get('mqtt')?[QS.get('mqtt')]:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const MQ_URLS=QS.get('mqtt')?[QS.get('mqtt')]:['wss://mqtt.eclipseprojects.io/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const TP='rakupai/v2/',wait=ms=>new Promise(r=>setTimeout(r,ms));
 const u8=a=>new Uint8Array(a),utf=s=>new TextEncoder().encode(s),cat=(...a)=>{const n=a.reduce((x,b)=>x+b.length,0),o=new Uint8Array(n);let i=0;a.forEach(b=>{o.set(b,i);i+=b.length});return o};
 const u16=n=>u8([n>>8&255,n&255]),mstr=s=>{const b=utf(s);return cat(u16(b.length),b)};
@@ -985,7 +985,7 @@ function mqConnect(url,cid){return new Promise((res,rej)=>{let ws;try{ws=new Web
     pub(t,o,ret){if(!M.up)return false;try{ws.send(mpkt(0x30|(ret?1:0),mstr(t),o==null?u8([]):utf(JSON.stringify(o))));return true}catch(e){return false}},
     sub(t){if(M.up)try{ws.send(mpkt(0x82,u16(M.pid++%65535+1),mstr(t),u8([0])))}catch(e){}},
     close(){M.closed=true;clearInterval(ping);try{if(ws.readyState===1)ws.send(u8([0xe0,0]));ws.close()}catch(e){}}};
-  const to=setTimeout(()=>{if(!ok){try{ws.close()}catch(e){}rej(new Error('timeout'))}},9000);
+  const to=setTimeout(()=>{if(!ok){try{ws.close()}catch(e){}rej(new Error('timeout'))}},7000);
   ws.onopen=()=>{try{ws.send(mpkt(0x10,mstr('MQTT'),u8([4,2]),u16(30),mstr(cid)))}catch(e){}};
   ws.onerror=()=>{};
   ws.onclose=()=>{clearInterval(ping);clearTimeout(to);if(!ok)rej(new Error('closed'));else if(!M.closed&&M.onclose)M.onclose()};
@@ -993,7 +993,8 @@ function mqConnect(url,cid){return new Promise((res,rej)=>{let ws;try{ws=new Web
       const h=buf[0],body=buf.subarray(i,i+n);buf=buf.slice(i+n);const ty=h>>4;
       if(ty===2){clearTimeout(to);if(body[1]===0){ok=true;ping=setInterval(()=>{try{ws.readyState===1&&ws.send(u8([0xc0,0]))}catch(e){}},20000);res(M)}else{try{ws.close()}catch(e){}rej(new Error('refused'))}}
       else if(ty===3){const tl=body[0]<<8|body[1],t=new TextDecoder().decode(body.subarray(2,2+tl));let k=2+tl;if((h>>1)&3)k+=2;const raw=body.subarray(k);let d=null;if(raw.length)try{d=JSON.parse(new TextDecoder().decode(raw))}catch(e){continue}if(M.onmsg)try{M.onmsg(t,d)}catch(e){console.error(e)}}}}})}
-async function mqAny(cid){let last='';for(const u of MQ_URLS){try{return await mqConnect(u,cid)}catch(e){last=e&&e.message||'error'}}throw new Error(last||'error')}
+let mqWhy='';const mqTag=(u,e)=>{let h='?';try{h=new URL(u).hostname.split('.').slice(-2)[0]}catch(_){}return h+':'+(e&&e.message||'error')};
+async function mqAny(cid){const why=[];for(const u of MQ_URLS){vsStatus('サーバーに接続しています…（'+(why.length+1)+'/'+MQ_URLS.length+'）');try{return await mqConnect(u,cid)}catch(e){why.push(mqTag(u,e))}}mqWhy=why.join(' ');throw new Error('all')}
 // 部屋情報（ホストが15秒ごとに保持メッセージで更新）を待つ
 function mqRoom(M,code,ms){return new Promise(res=>{let done=false;const prev=M.onmsg;const fin=v=>{if(done)return;done=true;clearTimeout(t);M.onmsg=prev;res(v)};const t=setTimeout(()=>fin(null),ms);
   M.onmsg=(tp,d)=>{if(tp===TP+code+'/room'&&d&&d.host&&Date.now()-(+d.t||0)<60000)fin(d)};M.sub(TP+code+'/room')})}
@@ -1009,21 +1010,21 @@ function vsClose(){if(VS&&!VS.started){vsLeave()}$('vsP').hidden=true;if(state==
 function vsRender(){const L=$('vsList');if(!L)return;const inRoom=!!(VS&&VS.code);$('vsJoinBox').hidden=inRoom;$('vsRoomBox').hidden=!inRoom;
   if(inRoom){$('vsCode').textContent=VS.code;L.innerHTML=VS.players.map(p=>'<div class="vsp">'+[33,13,31].map(i=>img(i,p.sk&&TSK[p.sk.tile]?p.sk.tile:'std')).join('')+'<b>'+esc(p.nm)+'</b>'+(p.id===VS.hostId?'<small>ホスト</small>':'')+(p.id===VS.me?'<small>あなた</small>':'')+'</div>').join('');
     $('vsGo').hidden=!VS.isHost;$('vsGo').disabled=VS.players.length<2;$('vsWait').hidden=VS.isHost;}}
-const netErr='サーバーにつながりませんでした。電波の良い所でもう一度試してください';
+const netErr='サーバーにつながりませんでした。電波の良い所でもう一度試してください';const netErrW=()=>netErr+(mqWhy?'［'+mqWhy+'］':'');
 async function vsCreate(){if(vsBusy||VS)return;vsLock(true);try{await vsCreate0()}catch(e){vsStatus(netErr)}finally{vsLock(false)}}
 async function vsCreate0(){S.name=($('vsName').value||'').trim().slice(0,12)||'プレイヤー';save();vsStatus('部屋を作っています…');
-  const me=newId();let M;try{M=await mqAny(me)}catch(e){return vsStatus(netErr)}
+  const me=newId();let M;try{M=await mqAny(me)}catch(e){return vsStatus(netErrW())}
   for(let k=0;k<4;k++){const code=[...Array(5)].map(()=>CODE_A[rnd(CODE_A.length)]).join('');if(await mqRoom(M,code,1200))continue;
     vsSetup(M,true,code,me,me);vsStatus('友だちに部屋コードを伝えてください');return}
   M.close();vsStatus('部屋を作れませんでした。もう一度試してください')}
 async function vsJoin(){if(vsBusy||VS)return;vsLock(true);try{await vsJoin0()}catch(e){vsStatus(netErr)}finally{vsLock(false)}}
 async function vsJoin0(){S.name=($('vsName').value||'').trim().slice(0,12)||'プレイヤー';save();const code=($('vsIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)return vsStatus('5文字の部屋コードを入力してください');
-  vsStatus('部屋を探しています…');const me=newId();let any=false;
-  for(const u of MQ_URLS){let M;try{M=await mqConnect(u,me)}catch(e){continue}any=true;const room=await mqRoom(M,code,3500);if(!room){M.close();continue}
+  vsStatus('部屋を探しています…');const me=newId();let any=false;const why=[];
+  for(const u of MQ_URLS){let M;vsStatus('部屋を探しています…（'+(why.length+1)+'/'+MQ_URLS.length+'）');try{M=await mqConnect(u,me)}catch(e){why.push(mqTag(u,e));continue}why.push('ok');any=true;const room=await mqRoom(M,code,3500);if(!room){M.close();continue}
     vsSetup(M,false,code,me,String(room.host));vsStatus('ホストに接続しています…');
     for(let k=0;k<3&&VS&&VS.me===me&&!VS.inRoom;k++){vsSend({t:'hello',...myInfo()});for(let w=0;w<20&&VS&&VS.me===me&&!VS.inRoom;w++)await wait(150)}
     if(VS&&VS.me===me&&!VS.inRoom){vsKill();vsStatus('ホストから応答がありません。部屋コードを確かめてください');vsRender()}return}
-  vsStatus(any?'部屋が見つかりませんでした':netErr)}
+  mqWhy=why.filter(x=>x!=='ok').join(' ');vsStatus(any?'部屋が見つかりませんでした':netErrW())}
 function vsSetup(M,isHost,code,me,hostId){const R=TP+code;
   VS={mq:M,R,isHost,code,me,hostId,conns:new Map(),players:isHost?[{id:me,...myInfo()}]:[],started:false,alive:new Set(),carry:0,pend:0,st:{},order:[],sentBd:'',seen:{},gone:{},hold:{},out:[],recon:false,lastEnd:null,inRoom:isHost,beat:0,warn:false};
   vsWire(M);VS.hb=setInterval(vsBeat,2000);vsRender()}
