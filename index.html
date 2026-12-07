@@ -973,13 +973,34 @@ applySkin();metaLine();
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const QS=new URLSearchParams(location.search);
 // 通信：公開MQTTブローカー経由のサーバー中継（WebSocket）。ホストが中継役、部屋コードで参加
-const MQ_URLS=QS.get('mqtt')?[QS.get('mqtt')]:['wss://mqtt.eclipseprojects.io/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const MQ_DEF=['wss://mqtt.eclipseprojects.io/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+// Firebaseの保存先が設定されていればそちらを使う（ランキングと共通）
+const netUrls=()=>QS.get('fb')?[QS.get('fb')]:QS.get('mqtt')?[QS.get('mqtt')]:rankOn()?[RANK_URL]:MQ_DEF;
 const TP='rakupai/v2/',wait=ms=>new Promise(r=>setTimeout(r,ms));
 const u8=a=>new Uint8Array(a),utf=s=>new TextEncoder().encode(s),cat=(...a)=>{const n=a.reduce((x,b)=>x+b.length,0),o=new Uint8Array(n);let i=0;a.forEach(b=>{o.set(b,i);i+=b.length});return o};
 const u16=n=>u8([n>>8&255,n&255]),mstr=s=>{const b=utf(s);return cat(u16(b.length),b)};
 function mpkt(h,...parts){const body=cat(...parts);let n=body.length;const L=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;L.push(d)}while(n>0);return cat(u8([h,...L]),body)}
+// Firebase Realtime Database（REST＋EventSource、常に443番・HTTPのみ）を MQTT と同じ形で使う
+function fbConnect(base,cid){base=base.replace(/\/$/,'');const P=t=>base+'/'+t.replace(/^rakupai\/v2\//,'rooms/')+'.json';
+  const M={url:base,fb:1,onmsg:null,onclose:null,closed:false,es:[],mine:[],seen:[],
+    get up(){return !M.closed&&navigator.onLine!==false},
+    pub(t,o,ret){if(M.closed)return false;
+      if(ret){fetch(P(t),{method:o==null?'DELETE':'PUT',body:o==null?undefined:JSON.stringify(o)}).catch(()=>{});return true}
+      fetch(P(t),{method:'POST',body:JSON.stringify({d:o,t:Date.now()})}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.name)M.mine.push([t,j.name,Date.now()])}).catch(()=>{});return true},
+    sub(t){if(M.closed)return;if(/\/room$/.test(t)){fetch(P(t)).then(r=>r.ok?r.json():null).then(d=>{if(d&&M.onmsg)M.onmsg(t,d)}).catch(()=>{});return}
+      const es=new EventSource(P(t));let first=true,errs=0;M.es.push(es);
+      es.addEventListener('put',ev=>{errs=0;let j;try{j=JSON.parse(ev.data)}catch(e){return}if(!j||j.path==='/'){first=false;return}const d=j.data;if(!d||typeof d!=='object'||!('d' in d))return;
+        const key=j.path.slice(1);if(M.isHostSub&&t.endsWith('/h'))M.seen.push([t,key,Date.now()]);if(M.onmsg)try{M.onmsg(t,d.d)}catch(e){console.error(e)}});
+      es.addEventListener('patch',()=>{});es.addEventListener('cancel',()=>{M.close();M.onclose&&M.onclose()});
+      es.onerror=()=>{if(M.closed)return;if(es.readyState===2||++errs>=4){M.close();M.onclose&&M.onclose()}}},
+    // 読み終わった古いメッセージを消す（ホストだけ）
+    sweep(){const now=Date.now(),old=[];[M.mine,M.seen].forEach(L=>{while(L.length&&now-L[0][2]>15000)old.push(L.shift())});if(!old.length)return;
+      const by={};old.forEach(([t,k])=>{(by[t]=by[t]||{})[k]=null});Object.entries(by).forEach(([t,o])=>fetch(P(t),{method:'PATCH',body:JSON.stringify(o)}).catch(()=>{}))},
+    close(){M.closed=true;M.es.forEach(e=>{try{e.close()}catch(_){}})}};
+  M.ws={close(){M.close();M.onclose&&M.onclose()}};
+  return new Promise((res,rej)=>{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);fetch(base+'/rooms/_ping.json',{signal:ac.signal}).then(r=>{clearTimeout(to);if(r.ok)res(M);else rej(new Error('http'+r.status))}).catch(e=>{clearTimeout(to);rej(new Error(e&&e.name==='AbortError'?'timeout':'fetch'))})})}
 // 最小限のMQTT 3.1.1クライアント（QoS0）
-function mqConnect(url,cid){return new Promise((res,rej)=>{let ws;try{ws=new WebSocket(url,['mqtt'])}catch(e){return rej(e)}ws.binaryType='arraybuffer';
+function mqConnect(url,cid){if(/^https?:/.test(url))return fbConnect(url,cid);return new Promise((res,rej)=>{let ws;try{ws=new WebSocket(url,['mqtt'])}catch(e){return rej(e)}ws.binaryType='arraybuffer';
   let buf=u8([]),ok=false,ping=null;const M={url,ws,onmsg:null,onclose:null,closed:false,pid:1,
     get up(){return ws.readyState===1&&ok},
     pub(t,o,ret){if(!M.up)return false;try{ws.send(mpkt(0x30|(ret?1:0),mstr(t),o==null?u8([]):utf(JSON.stringify(o))));return true}catch(e){return false}},
@@ -994,7 +1015,7 @@ function mqConnect(url,cid){return new Promise((res,rej)=>{let ws;try{ws=new Web
       if(ty===2){clearTimeout(to);if(body[1]===0){ok=true;ping=setInterval(()=>{try{ws.readyState===1&&ws.send(u8([0xc0,0]))}catch(e){}},20000);res(M)}else{try{ws.close()}catch(e){}rej(new Error('refused'))}}
       else if(ty===3){const tl=body[0]<<8|body[1],t=new TextDecoder().decode(body.subarray(2,2+tl));let k=2+tl;if((h>>1)&3)k+=2;const raw=body.subarray(k);let d=null;if(raw.length)try{d=JSON.parse(new TextDecoder().decode(raw))}catch(e){continue}if(M.onmsg)try{M.onmsg(t,d)}catch(e){console.error(e)}}}}})}
 let mqWhy='';const mqTag=(u,e)=>{let h='?';try{h=new URL(u).hostname.split('.').slice(-2)[0]}catch(_){}return h+':'+(e&&e.message||'error')};
-async function mqAny(cid){const why=[];for(const u of MQ_URLS){vsStatus('サーバーに接続しています…（'+(why.length+1)+'/'+MQ_URLS.length+'）');try{return await mqConnect(u,cid)}catch(e){why.push(mqTag(u,e))}}mqWhy=why.join(' ');throw new Error('all')}
+async function mqAny(cid){const why=[];for(const u of netUrls()){vsStatus('サーバーに接続しています…（'+(why.length+1)+'/'+netUrls().length+'）');try{return await mqConnect(u,cid)}catch(e){why.push(mqTag(u,e))}}mqWhy=why.join(' ');throw new Error('all')}
 // 部屋情報（ホストが15秒ごとに保持メッセージで更新）を待つ
 function mqRoom(M,code,ms){return new Promise(res=>{let done=false;const prev=M.onmsg;const fin=v=>{if(done)return;done=true;clearTimeout(t);M.onmsg=prev;res(v)};const t=setTimeout(()=>fin(null),ms);
   M.onmsg=(tp,d)=>{if(tp===TP+code+'/room'&&d&&d.host&&Date.now()-(+d.t||0)<60000)fin(d)};M.sub(TP+code+'/room')})}
@@ -1020,7 +1041,7 @@ async function vsCreate0(){S.name=($('vsName').value||'').trim().slice(0,12)||'�
 async function vsJoin(){if(vsBusy||VS)return;vsLock(true);try{await vsJoin0()}catch(e){vsStatus(netErr)}finally{vsLock(false)}}
 async function vsJoin0(){S.name=($('vsName').value||'').trim().slice(0,12)||'プレイヤー';save();const code=($('vsIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)return vsStatus('5文字の部屋コードを入力してください');
   vsStatus('部屋を探しています…');const me=newId();let any=false;const why=[];
-  for(const u of MQ_URLS){let M;vsStatus('部屋を探しています…（'+(why.length+1)+'/'+MQ_URLS.length+'）');try{M=await mqConnect(u,me)}catch(e){why.push(mqTag(u,e));continue}why.push('ok');any=true;const room=await mqRoom(M,code,3500);if(!room){M.close();continue}
+  for(const u of netUrls()){let M;vsStatus('部屋を探しています…（'+(why.length+1)+'/'+netUrls().length+'）');try{M=await mqConnect(u,me)}catch(e){why.push(mqTag(u,e));continue}why.push('ok');any=true;const room=await mqRoom(M,code,3500);if(!room){M.close();continue}
     vsSetup(M,false,code,me,String(room.host));vsStatus('ホストに接続しています…');
     for(let k=0;k<3&&VS&&VS.me===me&&!VS.inRoom;k++){vsSend({t:'hello',...myInfo()});for(let w=0;w<20&&VS&&VS.me===me&&!VS.inRoom;w++)await wait(150)}
     if(VS&&VS.me===me&&!VS.inRoom){vsKill();vsStatus('ホストから応答がありません。部屋コードを確かめてください');vsRender()}return}
@@ -1032,7 +1053,7 @@ function vsWire(M){const v=VS,R=v.R;M.onmsg=(t,d)=>{if(VS!==v||v.mq!==M||!d||typ
     if(v.isHost){if(t===R+'/h')vsHostIn(d)}
     else if(t===R+'/a'||t===R+'/u/'+v.me){v.seen[v.hostId]=Date.now();if(v.warn){v.warn=false;if(v.started&&state==='play')pop('通信が戻りました','')}if(d.t==='who'){vsSend(v.started?{t:'rejoin'}:{t:'hello',...myInfo()});return}if(d.t==='lobby')v.inRoom=true;vsOnMsg(v.hostId,d)}};
   M.onclose=()=>vsRecon(v,M);
-  if(v.isHost){M.sub(R+'/h');vsRoomPub()}else{M.sub(R+'/a');M.sub(R+'/u/'+v.me)}}
+  if(v.isHost){M.isHostSub=1;M.sub(R+'/h');vsRoomPub()}else{M.sub(R+'/a');M.sub(R+'/u/'+v.me)}}
 function vsRoomPub(){if(VS&&VS.isHost)VS.mq.pub(VS.R+'/room',{host:VS.me,t:Date.now()},true)}
 function vsTo(id,m){if(VS)VS.mq.pub(VS.R+'/u/'+id,m)}
 function vsConn(id){return{open:true,send:m=>vsTo(id,m),close(){}}}
@@ -1049,7 +1070,7 @@ async function vsRecon(v,M){if(VS!==v||v.recon)return;v.recon=true;if(v.started&
 function vsFlush(){if(!VS||!VS.out.length)return;const q=VS.out.splice(0);q.forEach(m=>vsSend(m))}
 // 死活確認：2秒ごとに合図。参加者が10秒黙ったら切断扱い（対戦中は25秒待つ）、ホストが30秒黙ったら終了
 function vsBeat(){if(!VS||VS.recon)return;const now=Date.now();VS.beat++;
-  if(VS.isHost){VS.mq.pub(VS.R+'/a',{t:'png'});if(VS.beat%7===0)vsRoomPub();[...VS.conns.keys()].forEach(id=>{if(now-(VS.seen[id]||now)>10000){VS.conns.delete(id);vsDrop(id)}})}
+  if(VS.isHost){VS.mq.pub(VS.R+'/a',{t:'png'});if(VS.beat%7===0)vsRoomPub();if(VS.mq.sweep)VS.mq.sweep();[...VS.conns.keys()].forEach(id=>{if(now-(VS.seen[id]||now)>10000){VS.conns.delete(id);vsDrop(id)}})}
   else{vsSend({t:'png'});const q=now-(VS.seen[VS.hostId]||now);if(q>30000){vsLost();return}if(q>8000&&!VS.warn){VS.warn=true;if(VS.started&&state==='play')pop('通信が不安定です','ホストの応答を待っています…')}}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&VS&&!VS.recon&&VS.mq&&!VS.mq.up)vsRecon(VS,VS.mq)});
 function vsMarkOpp(id,on){const e=document.querySelector('.op[data-id="'+CSS.escape(id)+'"]');if(e)e.classList.toggle('lag',on)}
@@ -1058,7 +1079,7 @@ function vsSend(m){if(!VS)return;if(VS.isHost)return vsOnMsg(VS.me,m);const keep
 function vsLobby(){const m={t:'lobby',players:VS.players,host:VS.me};vsBroadcast(m);vsRender()}
 function vsDrop(id){if(!VS)return;VS.conns.delete(id);if(!VS.started){VS.players=VS.players.filter(p=>p.id!==id);vsLobby();return}if(VS.gone[id])return;vsMarkOpp(id,true);
   VS.gone[id]=setTimeout(()=>{if(!VS)return;delete VS.gone[id];if(VS.conns.has(id))return;VS.players=VS.players.filter(p=>p.id!==id);if(VS.started&&VS.alive.has(id))vsOnMsg(id,{t:'dead',sc:(VS.st[id]||{}).sc||0,_drop:1})},25000)}
-function vsKill(bye){const v=VS;clearInterval(v.hb);Object.values(v.gone).forEach(clearTimeout);const M=v.mq;if(bye){try{if(v.isHost){vsBroadcast({t:'bye'});M.pub(v.R+'/room',null,true)}else vsSend({t:'bye'})}catch(_){}setTimeout(()=>M.close(),300)}else{try{if(v.isHost)M.pub(v.R+'/room',null,true)}catch(_){}M.close()}VS=null}
+function vsKill(bye){const v=VS;clearInterval(v.hb);Object.values(v.gone).forEach(clearTimeout);const M=v.mq;if(bye){try{if(v.isHost){vsBroadcast({t:'bye'});M.pub(v.R+'/room',null,true);if(M.fb)setTimeout(()=>fetch(M.url+'/rooms/'+v.code+'.json',{method:'DELETE'}).catch(()=>{}),1500)}else vsSend({t:'bye'})}catch(_){}setTimeout(()=>M.close(),300)}else{try{if(v.isHost)M.pub(v.R+'/room',null,true)}catch(_){}M.close()}VS=null}
 function vsLost(){if(!VS)return;const was=VS.started;vsKill();app.classList.remove('vs');layout();if(was&&state!=='over'&&state!=='title'){pop('接続が切れました','対戦を終了します');over()}vsStatus('通信が切れました');vsRender();if(state==='over'){$('go').disabled=false;$('go').textContent='もう一度';$('vsExit').hidden=true}}
 function vsLeave(){if(!VS)return;vsKill(true);app.classList.remove('vs');$('opp').innerHTML='';layout();vsRender();vsStatus('')}
 // メッセージ処理（ホストは中継役も兼ねる）
@@ -1102,7 +1123,7 @@ function vsResTable(order,fin){if(!VS)return;const nm=id=>esc((VS.names&&VS.name
   $('vsRes').innerHTML='<h3>'+(fin?'対戦結果':'途中経過')+'</h3><table class="vrt"><tr><th></th><th>名前</th><th>点数</th><th>黒牌<br>送/受</th><th>役満</th></tr>'+rows+'</table>'+(fin?'':'<p class="vrn">あと'+nA+'人が対戦中です</p>');$('vsRes').hidden=false}
 // 盤面の送信
 let vsT=0;function vsTick(){if(!VS||!VS.started||state==='title'||!grid)return;const bd=grid.map(r=>r.map(t=>t?String.fromCharCode(48+t.id):'.').join('')).join('');const c=cur?[cur.x,cur.y,cur.id]:null,key=bd+JSON.stringify(c)+score;
-  if(key===VS.sentBd||performance.now()-vsT<250)return;VS.sentBd=key;vsT=performance.now();vsSend({t:'st',bd,sc:score,c})}
+  if(key===VS.sentBd||performance.now()-vsT<(VS.mq.fb?330:250))return;VS.sentBd=key;vsT=performance.now();vsSend({t:'st',bd,sc:score,c})}
 function vsAttack(J){if(!VS||!VS.started)return;const han=J.ym?J.ym*13:J.han;VS.carry+=han;const n=Math.floor(VS.carry/2);VS.carry%=2;if(!n)return;
   const tg=[...VS.alive].filter(id=>id!==VS.me);if(!tg.length)return;const cnt={};for(let i=0;i<n;i++){const t=tg[rnd(tg.length)];cnt[t]=(cnt[t]||0)+1}
   VS.sent+=n;Object.entries(cnt).forEach(([to,k])=>vsSend({t:'atk',to,n:k}));setTimeout(()=>floatTxt(COLS*CW/2,ROWS*CH*.82,'黒牌 ×'+n+' 送信！','#ff9a9a',20),400)}
