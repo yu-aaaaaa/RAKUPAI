@@ -974,118 +974,66 @@ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;
 const QS=new URLSearchParams(location.search);
 function loadPeer(){if(window.Peer)return Promise.resolve(true);const tryS=src=>new Promise(r=>{const sc=document.createElement('script');sc.src=src;sc.onload=()=>r(!!window.Peer);sc.onerror=()=>r(false);document.head.appendChild(sc)});
   return tryS('peerjs.min.js').then(ok=>ok||tryS('https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'))}
-const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
-const peerOpt=()=>QS.get('peerhost')?{host:QS.get('peerhost'),port:+QS.get('peerport')||9000,path:QS.get('peerpath')||'/',secure:false,debug:0}:{debug:0,config:{iceServers:ICE}};
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const peerOpt=()=>QS.get('peerhost')?{host:QS.get('peerhost'),port:+QS.get('peerport')||9000,path:QS.get('peerpath')||'/',secure:false,debug:0}:{debug:0};
 const CODE_A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 let VS=null; // {peer,isHost,code,me,conns:Map,players:[],started,alive:Set,carry,pend,st:{},order:[],hostConn}
-const CID=[...Array(12)].map(()=>rnd(36).toString(36)).join('');let vsBusy=false;
-function myInfo(){return{nm:(S.name||'プレイヤー').slice(0,12),cid:CID,sk:{tile:S.eq.tile,board:S.eq.board,frame:S.eq.frame}}}
-function vsLock(on){vsBusy=on;['vsMake','vsJoin'].forEach(i=>{const e=$(i);if(e)e.disabled=on})}
+function myInfo(){return{nm:(S.name||'プレイヤー').slice(0,12),sk:{tile:S.eq.tile,board:S.eq.board,frame:S.eq.frame}}}
 function vsStatus(t){const e=$('vsSt');if(e)e.textContent=t}
 function vsOpen(){paused=state==='play';$('vsP').hidden=false;$('vsName').value=S.name||'';vsRender()}
 function vsClose(){if(VS&&!VS.started){vsLeave()}$('vsP').hidden=true;if(state==='play')paused=false}
 function vsRender(){const L=$('vsList');if(!L)return;const inRoom=!!(VS&&VS.code);$('vsJoinBox').hidden=inRoom;$('vsRoomBox').hidden=!inRoom;
   if(inRoom){$('vsCode').textContent=VS.code;L.innerHTML=VS.players.map(p=>'<div class="vsp">'+[33,13,31].map(i=>img(i,p.sk&&TSK[p.sk.tile]?p.sk.tile:'std')).join('')+'<b>'+esc(p.nm)+'</b>'+(p.id===VS.hostId?'<small>ホスト</small>':'')+(p.id===VS.me?'<small>あなた</small>':'')+'</div>').join('');
     $('vsGo').hidden=!VS.isHost;$('vsGo').disabled=VS.players.length<2;$('vsWait').hidden=VS.isHost;}}
-function newPeer(id,ms){return new Promise((res,rej)=>{let p;try{p=id?new Peer(id,peerOpt()):new Peer(peerOpt())}catch(e){return rej(e)}let done=false;const end=(ok,v)=>{if(done)return;done=true;clearTimeout(t);clearTimeout(t2);if(ok)res(p);else{try{p.destroy()}catch(_){}rej(v)}};
-  const t=setTimeout(()=>end(false,{type:'timeout'}),ms||30000),t2=setTimeout(()=>{if(!done)vsStatus('サーバーの応答を待っています…（混んでいると少し時間がかかります）')},6000);p.on('open',()=>end(true));p.on('error',e=>end(false,e))})}
-async function vsCreate(){if(vsBusy||VS)return;vsLock(true);try{await vsCreate0()}finally{vsLock(false)}}
-async function vsCreate0(){S.name=($('vsName').value||'').trim().slice(0,12)||'プレイヤー';save();vsStatus('部屋を作っています…');if(!await loadPeer())return vsStatus('この環境ではオンライン対戦を使えません（GitHub版で遊んでください）');
-  let last='';for(let k=0;k<4;k++){const code=[...Array(5)].map(()=>CODE_A[rnd(CODE_A.length)]).join('');try{const p=await newPeer('rakupai-v1-'+code,k?20000:30000);vsSetup(p,true,code);vsStatus('友だちに部屋コードを伝えてください');return}catch(e){last=e&&e.type||e&&e.message||'error';if(last!=='unavailable-id'){vsStatus('もう一度試しています…（'+esc(last)+'）');await wait(1000)}}}
-  vsStatus('部屋を作れませんでした（'+esc(last)+'）。少し待つか、Wi-Fiとモバイル回線を切り替えて試してください')}
-async function vsJoin(){if(vsBusy||VS)return;vsLock(true);try{await vsJoin0()}finally{vsLock(false)}}
-async function vsJoin0(){S.name=($('vsName').value||'').trim().slice(0,12)||'プレイヤー';save();const code=($('vsIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)return vsStatus('5文字の部屋コードを入力してください');
+function newPeer(id){return new Promise((res,rej)=>{const p=id?new Peer(id,peerOpt()):new Peer(peerOpt());const t=setTimeout(()=>rej(new Error('timeout')),12000);p.on('open',pid=>{clearTimeout(t);res(p)});p.on('error',e=>{clearTimeout(t);rej(e)})})}
+async function vsCreate(){S.name=($('vsName').value||'').trim().slice(0,12)||'プレイヤー';save();vsStatus('部屋を作っています…');if(!await loadPeer())return vsStatus('この環境ではオンライン対戦を使えません（GitHub版で遊んでください）');
+  for(let k=0;k<4;k++){const code=[...Array(5)].map(()=>CODE_A[rnd(CODE_A.length)]).join('');try{const p=await newPeer('rakupai-v1-'+code);vsSetup(p,true,code);vsStatus('友だちに部屋コードを伝えてください');return}catch(e){if(!(e&&e.type==='unavailable-id')){vsStatus('接続できませんでした（'+esc(e&&e.type||e&&e.message||'error')+'）');return}}}vsStatus('部屋を作れませんでした')}
+async function vsJoin(){S.name=($('vsName').value||'').trim().slice(0,12)||'プレイヤー';save();const code=($('vsIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)return vsStatus('5文字の部屋コードを入力してください');
   vsStatus('接続しています…');if(!await loadPeer())return vsStatus('この環境ではオンライン対戦を使えません（GitHub版で遊んでください）');
-  let p=null,pe='';for(let k=0;k<2&&!p;k++){try{p=await newPeer(null,k?20000:30000)}catch(e){pe=e&&e.type||'error';vsStatus('もう一度試しています…（'+esc(pe)+'）');await wait(1000)}}if(!p)return vsStatus('接続できませんでした。電波の良い所でもう一度試してください');
-  const hostId='rakupai-v1-'+code;let c=false;for(let k=0;k<2&&c===false;k++){if(k)vsStatus('もう一度つないでいます…');c=await vsConnectHost(p,hostId,k?15000:20000)}
-  if(!c){vsStatus(c===null?'部屋が見つかりませんでした':'接続できませんでした。電波の良い所でもう一度試してください');try{p.destroy()}catch(_){}return}
-  vsSetup(p,false,code);VS.hostId=hostId;vsAttach(c);c.send({t:'hello',...myInfo()});vsStatus('参加しました。ホストの開始を待っています')}
-// ホストへつなぐ。成功→接続、部屋がない→null、その他の失敗→false
-function vsConnectHost(p,hostId,ms){return new Promise(res=>{let done=false,c=null;const fin=v=>{if(done)return;done=true;clearTimeout(t);try{p.off('error',onErr)}catch(_){}if(!v&&c)try{c.close()}catch(_){}res(v)};
-  const onErr=e=>{const ty=e&&e.type;if(ty==='peer-unavailable')fin(null);else if(ty==='network'||ty==='disconnected'||ty==='server-error'||ty==='socket-error'||ty==='socket-closed')fin(false)};
-  const t=setTimeout(()=>fin(false),ms);p.on('error',onErr);
-  try{c=p.connect(hostId,{serialization:'json',reliable:true})}catch(e){return fin(false)}if(!c)return fin(false);c.on('open',()=>fin(c));c.on('error',()=>{})})}
-function vsAttach(c){VS.hostConn=c;VS.seen[VS.hostId]=Date.now();c.on('data',d=>{if(!VS||VS.hostConn!==c)return;VS.seen[VS.hostId]=Date.now();vsOnMsg(VS.hostId,d)});c.on('close',()=>{if(VS&&VS.hostConn===c)vsRecon()});c.on('error',()=>{})}
-// 参加者：切れたら自動で再接続（最大30秒）
-async function vsRecon(){const my=VS;if(!my||my.isHost||my.recon)return;my.recon=true;try{my.hostConn&&my.hostConn.close()}catch(_){}
-  if(my.started&&state==='play')pop('通信が不安定です','再接続しています…');vsStatus('再接続しています…');
-  const t0=Date.now();while(VS===my&&Date.now()-t0<30000){if(my.peer.destroyed)break;
-    if(my.peer.disconnected){try{my.peer.reconnect()}catch(_){}await wait(1500);if(VS!==my)return}
-    const c=await vsConnectHost(my.peer,my.hostId,6000);if(VS!==my){if(c)try{c.close()}catch(_){}return}
-    if(c){my.recon=false;vsAttach(c);c.send(my.started?{t:'rejoin'}:{t:'hello',...myInfo()});vsFlush();if(my.started&&state==='play')pop('再接続しました','対戦を続けます');vsStatus(my.started?'':'参加しました。ホストの開始を待っています');return}
-    if(c===null&&!my.started)break;await wait(1500)}
-  if(VS===my){my.recon=false;vsLost()}}
-function vsFlush(){if(!VS||!VS.out.length)return;const q=VS.out.splice(0);q.forEach(m=>vsSend(m))}
-// 死活確認：2秒ごとに合図を送り、10秒届かなければ切断扱い
-function vsBeat(){if(!VS)return;const now=Date.now();
-  if(VS.isHost){[...VS.conns].forEach(([id,c])=>{if(c.open)try{c.send({t:'png'})}catch(_){}if(now-(VS.seen[id]||now)>10000){VS.conns.delete(id);try{c.close()}catch(_){}vsDrop(id)}})}
-  else if(!VS.recon){const c=VS.hostConn;if(c&&c.open)try{c.send({t:'png'})}catch(_){}if(!c||!c.open||now-(VS.seen[VS.hostId]||now)>10000)vsRecon()}
-  if(VS&&VS.peer.disconnected&&!VS.peer.destroyed)try{VS.peer.reconnect()}catch(_){}}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&VS&&!VS.isHost&&!VS.recon&&(!VS.hostConn||!VS.hostConn.open))vsRecon()});
-function vsMarkOpp(id,on){const e=document.querySelector('.op[data-id="'+CSS.escape(id)+'"]');if(e)e.classList.toggle('lag',on)}
-function vsSetup(p,isHost,code){VS={peer:p,isHost,code,me:p.id,hostId:isHost?p.id:null,conns:new Map(),players:isHost?[{id:p.id,...myInfo()}]:[],started:false,alive:new Set(),carry:0,pend:0,st:{},order:[],sentBd:'',seen:{},gone:{},hold:{},out:[],recon:false,lastEnd:null};
-  if(isHost){p.on('connection',c=>{c.on('open',()=>{if(!VS)return;const known=VS.players.some(q=>q.id===c.peer);
-      if(!known&&(VS.started||VS.players.length>=4)){try{c.send({t:'full'})}catch(_){}setTimeout(()=>{try{c.close()}catch(_){}},300);return}
-      const old=VS.conns.get(c.peer);VS.conns.set(c.peer,c);if(old&&old!==c)try{old.close()}catch(_){}VS.seen[c.peer]=Date.now();
-      if(VS.gone[c.peer]){clearTimeout(VS.gone[c.peer]);delete VS.gone[c.peer];vsMarkOpp(c.peer,false)}});
-    c.on('data',d=>{if(!VS||VS.conns.get(c.peer)!==c)return;VS.seen[c.peer]=Date.now();vsOnMsg(c.peer,d)});
-    c.on('close',()=>{if(VS&&VS.conns.get(c.peer)===c){VS.conns.delete(c.peer);vsDrop(c.peer)}});c.on('error',()=>{})})}
-  p.on('disconnected',()=>{setTimeout(()=>{try{if(!p.destroyed&&p.disconnected)p.reconnect()}catch(_){}},500)});p.on('error',()=>{});
-  VS.hb=setInterval(vsBeat,2000);vsRender()}
+  let p;try{p=await newPeer()}catch(e){return vsStatus('接続できませんでした')}
+  const c=p.connect('rakupai-v1-'+code,{serialization:'json',reliable:true});let opened=false;const t=setTimeout(()=>{if(!opened){vsStatus('部屋が見つかりませんでした');try{p.destroy()}catch(_){}}},10000);
+  p.on('error',e=>{if(!opened){clearTimeout(t);vsStatus(e&&e.type==='peer-unavailable'?'部屋が見つかりませんでした':'接続エラー');try{p.destroy()}catch(_){}}});
+  c.on('open',()=>{opened=true;clearTimeout(t);vsSetup(p,false,code);VS.hostConn=c;VS.hostId='rakupai-v1-'+code;c.on('data',d=>vsOnMsg(VS.hostId,d));c.on('close',()=>vsLost());c.send({t:'hello',...myInfo()});vsStatus('参加しました。ホストの開始を待っています')})}
+function vsSetup(p,isHost,code){VS={peer:p,isHost,code,me:p.id,hostId:isHost?p.id:null,conns:new Map(),players:isHost?[{id:p.id,...myInfo()}]:[],started:false,alive:new Set(),carry:0,pend:0,st:{},order:[],sentBd:''};
+  if(isHost){p.on('connection',c=>{c.on('open',()=>{if(VS.started||VS.players.length>=4){c.send({t:'full'});setTimeout(()=>c.close(),300);return}VS.conns.set(c.peer,c)});c.on('data',d=>vsOnMsg(c.peer,d));c.on('close',()=>vsDrop(c.peer))})}
+  p.on('disconnected',()=>{try{p.reconnect()}catch(_){}});vsRender()}
 function vsBroadcast(m,except){VS.conns.forEach((c,id)=>{if(id!==except&&c.open)try{c.send(m)}catch(_){}})}
-function vsSend(m){if(!VS)return;if(VS.isHost)return vsOnMsg(VS.me,m);const keep=m.t!=='st'&&m.t!=='png';if(VS.hostConn&&VS.hostConn.open&&!VS.recon){try{VS.hostConn.send(m)}catch(_){if(keep)VS.out.push(m)}}else if(keep)VS.out.push(m)}
+function vsSend(m){if(!VS)return;if(VS.isHost)vsOnMsg(VS.me,m);else if(VS.hostConn&&VS.hostConn.open)try{VS.hostConn.send(m)}catch(_){}}
 function vsLobby(){const m={t:'lobby',players:VS.players,host:VS.me};vsBroadcast(m);vsRender()}
-function vsDrop(id){if(!VS)return;VS.conns.delete(id);if(!VS.started){VS.players=VS.players.filter(p=>p.id!==id);vsLobby();return}if(VS.gone[id])return;vsMarkOpp(id,true);
-  VS.gone[id]=setTimeout(()=>{if(!VS)return;delete VS.gone[id];if(VS.conns.has(id))return;VS.players=VS.players.filter(p=>p.id!==id);if(VS.started&&VS.alive.has(id))vsOnMsg(id,{t:'dead',sc:(VS.st[id]||{}).sc||0,_drop:1})},25000)}
-function vsKill(bye){clearInterval(VS.hb);Object.values(VS.gone).forEach(clearTimeout);const p=VS.peer;if(bye){try{if(VS.isHost)vsBroadcast({t:'bye'});else if(VS.hostConn&&VS.hostConn.open)VS.hostConn.send({t:'bye'})}catch(_){}setTimeout(()=>{try{p.destroy()}catch(_){}},400)}else try{p.destroy()}catch(_){}VS=null}
-function vsLost(){if(!VS)return;const was=VS.started;vsKill();app.classList.remove('vs');layout();if(was&&state!=='over'&&state!=='title'){pop('接続が切れました','対戦を終了します');over()}vsStatus('ホストとの接続が切れました');vsRender();if(state==='over'){$('go').disabled=false;$('go').textContent='もう一度';$('vsExit').hidden=true}}
-function vsLeave(){if(!VS)return;vsKill(true);app.classList.remove('vs');$('opp').innerHTML='';layout();vsRender();vsStatus('')}
+function vsDrop(id){if(!VS)return;VS.conns.delete(id);VS.players=VS.players.filter(p=>p.id!==id);if(VS.started){vsOnMsg(id,{t:'dead',sc:(VS.st[id]||{}).sc||0,_drop:1})}else vsLobby()}
+function vsLost(){if(!VS)return;const was=VS.started;try{VS.peer.destroy()}catch(_){}VS=null;app.classList.remove('vs');layout();if(was&&state!=='over'&&state!=='title'){pop('接続が切れました','対戦を終了します');over()}vsStatus('ホストとの接続が切れました');vsRender()}
+function vsLeave(){if(!VS)return;try{VS.peer.destroy()}catch(_){}VS=null;app.classList.remove('vs');$('opp').innerHTML='';layout();vsRender();vsStatus('')}
 // メッセージ処理（ホストは中継役も兼ねる）
 function vsOnMsg(from,d){if(!VS||!d||typeof d!=='object')return;const H=VS.isHost;
   if(H&&from!==VS.me){d={...d,id:from}}
   switch(d.t){
-   case'hello':if(!H)return;{const nm=String(d.nm||'').slice(0,12)||'プレイヤー',sk=d.sk&&typeof d.sk==='object'?{tile:String(d.sk.tile),board:String(d.sk.board),frame:String(d.sk.frame)}:{};const cid=String(d.cid||'').slice(0,16);if(cid)VS.players.filter(p=>p.cid===cid&&p.id!==from).forEach(p=>{const c=VS.conns.get(p.id);VS.conns.delete(p.id);try{c&&c.close()}catch(_){}});
-     VS.players=VS.players.filter(p=>p.id!==from&&!(cid&&p.cid===cid)).concat([{id:from,nm,sk,cid}]);vsLobby()}break;
-   case'bye':if(H){if(from===VS.me)return;VS.conns.delete(from);if(VS.gone[from]){clearTimeout(VS.gone[from]);delete VS.gone[from]}VS.players=VS.players.filter(p=>p.id!==from);if(VS.started&&VS.alive.has(from))vsOnMsg(from,{t:'dead',sc:(VS.st[from]||{}).sc||0,_drop:1});else vsLobby()}else{const was=VS.started;vsLost();vsStatus('ホストが部屋を閉じました');if(!was)vsRender()}break;
+   case'hello':if(!H)return;{const nm=String(d.nm||'').slice(0,12)||'プレイヤー',sk=d.sk&&typeof d.sk==='object'?{tile:String(d.sk.tile),board:String(d.sk.board),frame:String(d.sk.frame)}:{};VS.players=VS.players.filter(p=>p.id!==from).concat([{id:from,nm,sk}]);vsLobby()}break;
    case'lobby':if(H)return;VS.players=Array.isArray(d.players)?d.players.slice(0,4).map(p=>({id:String(p.id),nm:String(p.nm||'').slice(0,12),sk:p.sk||{}})):[];vsRender();break;
-   case'full':if(VS.started){vsLost();break}vsStatus('この部屋は満員か、すでに始まっています');vsLeave();break;
-   case'png':break;
-   case'rejoin':if(!H)return;{const c=VS.conns.get(from);if(!c||!c.open)return;try{c.send({t:'resume',started:VS.started,players:VS.players,alive:[...VS.alive],order:VS.order,end:VS.started?null:VS.lastEnd});(VS.hold[from]||[]).forEach(m=>c.send(m));delete VS.hold[from]}catch(_){}}break;
-   case'resume':if(H)return;if(d.started&&!VS.started&&Array.isArray(d.players)){vsBegin(d.players.slice(0,4).map(p=>({id:String(p.id),nm:String(p.nm||'').slice(0,12),sk:p.sk||{}})));break}if(d.started){VS.alive=new Set((d.alive||[]).map(String));VS.order=(d.order||[]).map(String);VS.players.forEach(p=>{if(!VS.alive.has(p.id)){VS.st[p.id]=VS.st[p.id]||{bd:'',sc:0};VS.st[p.id].dead=1}});drawOpp()}else if(VS.started&&Array.isArray(d.end))vsEnd(d.end.map(String));break;
+   case'full':vsStatus('この部屋は満員か、すでに始まっています');vsLeave();break;
    case'start':if(H&&from!==VS.me)return;if(H)vsBroadcast(d);vsBegin(d.players);break;
-   case'st':if(H)vsBroadcast({...d,id:from},from);{const id=H?from:d.id;if(id===VS.me&&!H)return;VS.st[id]=Object.assign(VS.st[id]||{},{bd:String(d.bd||'').slice(0,80),sc:+d.sc||0,c:d.c});drawOpp();vsResLive()}break;
-   case'atk':{const to=String(d.to),n=Math.min(40,Math.max(0,d.n|0));if(H&&to!==VS.me){const c=VS.conns.get(to),m={t:'atk',to,n,fromNm:(VS.players.find(p=>p.id===from)||{}).nm};let sent=false;if(c&&c.open&&!VS.gone[to])try{c.send(m);sent=true}catch(_){}if(!sent)(VS.hold[to]=VS.hold[to]||[]).push(m)}
-     if(to===VS.me&&n){VS.pend+=n;VS.recv+=n;const nm=d.fromNm||(VS.players.find(p=>p.id===from)||{}).nm||'相手';floatTxt(COLS*CW/2,ROWS*CH*.15,esc(nm).slice(0,12)+'から黒牌 ×'+n,'#ff8a8a',18);SFX.thunder&&SFX.thunder();shake=Math.max(shake,8);ui()}}break;
-   case'dead':{const id=H?from:d.id;if(H)vsBroadcast({t:'dead',id,sc:d.sc,x:d.x});
-     if(VS.alive.has(id)){VS.alive.delete(id);VS.order.unshift(id)}const e0=VS.st[id]=VS.st[id]||{bd:''};e0.dead=1;if(d.sc!=null)e0.sc=+d.sc||0;if(d.x)e0.x=vsX(d.x);drawOpp();vsResLive();
-     if(H&&VS.started&&VS.alive.size<=1){const rest=[...VS.alive];const order=[...rest,...VS.order];VS.lastEnd=order;vsBroadcast({t:'end',order});vsEnd(order)}}break;
-   case'fin':{const id=H?from:d.id;if(H)vsBroadcast({t:'fin',id,sc:d.sc,x:d.x},from);if(id===VS.me)break;const e1=VS.st[id]=VS.st[id]||{bd:''};e1.sc=+d.sc||0;if(d.x)e1.x=vsX(d.x);if(!VS.started)vsResTable(VS.lastOrder||[],true)}break;
+   case'st':if(H)vsBroadcast({...d,id:from},from);{const id=H?from:d.id;if(id===VS.me&&!H)return;VS.st[id]={bd:String(d.bd||'').slice(0,80),sc:+d.sc||0,c:d.c};drawOpp()}break;
+   case'atk':{const to=String(d.to),n=Math.min(40,Math.max(0,d.n|0));if(H&&to!==VS.me){const c=VS.conns.get(to);if(c&&c.open)c.send({t:'atk',to,n,fromNm:(VS.players.find(p=>p.id===from)||{}).nm});}
+     if(to===VS.me&&n){VS.pend+=n;const nm=d.fromNm||(VS.players.find(p=>p.id===from)||{}).nm||'相手';floatTxt(COLS*CW/2,ROWS*CH*.15,esc(nm).slice(0,12)+'から黒牌 ×'+n,'#ff8a8a',18);SFX.thunder&&SFX.thunder();shake=Math.max(shake,8);ui()}}break;
+   case'dead':{const id=H?from:d.id;if(H&&from!==VS.me)vsBroadcast({t:'dead',id,sc:d.sc});else if(H)vsBroadcast({t:'dead',id:VS.me,sc:d.sc});
+     if(VS.alive.has(id)){VS.alive.delete(id);VS.order.unshift(id)}if(VS.st[id])VS.st[id].dead=1;else VS.st[id]={bd:'',sc:+d.sc||0,dead:1};drawOpp();
+     if(H&&VS.started&&VS.alive.size<=1){const rest=[...VS.alive];const order=[...rest,...VS.order];vsBroadcast({t:'end',order});vsEnd(order)}}break;
    case'end':if(H)return;vsEnd(Array.isArray(d.order)?d.order.map(String):[]);break;
   }}
-function vsStartGame(){if(!VS||!VS.isHost||VS.started)return;Object.values(VS.gone).forEach(clearTimeout);VS.gone={};VS.players=VS.players.filter(p=>p.id===VS.me||(VS.conns.get(p.id)&&VS.conns.get(p.id).open));if(VS.players.length<2){vsLobby();pop('相手がいません','参加者がそろってから始めてください');return}VS.started=true;vsLobby();vsOnMsg(VS.me,{t:'start',players:VS.players})}
-function vsBegin(players){VS.started=true;VS.players=players;VS.alive=new Set(players.map(p=>p.id));VS.order=[];VS.carry=0;VS.pend=0;VS.st={};VS.sentBd='';VS.hold={};VS.lastEnd=null;VS.lastOrder=null;VS.sent=0;VS.recv=0;VS.names={};players.forEach(p=>VS.names[p.id]=p.nm);if(!$('help').hidden)closeHelp();VS.out=VS.out.filter(m=>m.t==='hello');$('vsP').hidden=true;
+function vsStartGame(){if(!VS||!VS.isHost||VS.players.length<2)return;VS.started=true;vsOnMsg(VS.me,{t:'start',players:VS.players})}
+function vsBegin(players){VS.started=true;VS.players=players;VS.alive=new Set(players.map(p=>p.id));VS.order=[];VS.carry=0;VS.pend=0;VS.st={};VS.sentBd='';$('vsP').hidden=true;
   app.classList.add('vs');buildOpp();layout();let n=3;const tick=()=>{if(!VS)return;if(n>0){pop(String(n),'対戦開始まで');SFX.pick(n);n--;setTimeout(tick,800)}else{start();pop('対戦開始！','相手より長く生き残ろう');}};
   state='title';$('ov').hidden=true;grid=[...Array(ROWS)].map(()=>Array(COLS).fill(null));tick()}
 function vsEnd(order){if(!VS)return;VS.started=false;const rank=order.indexOf(VS.me)+1,win=rank===1;
   if(state!=='over'){VS.ending=true;over();VS.ending=false}
   const nm=id=>esc((VS.players.find(p=>p.id===id)||{}).nm||'？');
-  $('ovT').textContent=win?'勝利！':rank+'位';$('ovP').innerHTML='対戦終了　あなたは <b style="color:#f2c14e">'+rank+'位</b>（'+order.length+'人中）　点数 <b style="color:#f2c14e">'+score.toLocaleString()+'</b>';if(win){confetti(220);SFX.fanfare(4);vsSend({t:'fin',sc:score,x:vsMyX()})}
-  VS.lastOrder=order;vsResTable(order,true);
+  $('ovT').textContent=win?'勝利！':rank+'位';if(win){confetti(220);SFX.fanfare(4)}
+  $('vsRes').innerHTML='<h3>対戦結果</h3>'+order.map((id,i)=>'<div class="vr'+(id===VS.me?' me':'')+'"><b>'+(i+1)+'位</b>'+nm(id)+'<span>'+((VS.st[id]||{}).sc||(id===VS.me?score:0)).toLocaleString()+'点</span></div>').join('');$('vsRes').hidden=false;
   $('go').textContent=VS.isHost?'同じメンバーでもう一度':'ホストの再戦を待つ';$('go').disabled=!VS.isHost;$('vsExit').hidden=false}
-function vsMyX(){return{s:VS?VS.sent:0,r:VS?VS.recv:0,y:gS.ym||0,h:gS.maxHit||0,t:gS.tiles||0}}
-function vsX(x){const n=v=>Math.max(0,Math.min(1e9,+v||0))|0;return{s:n(x.s),r:n(x.r),y:n(x.y),h:n(x.h),t:n(x.t)}}
-function vsResLive(){if(!VS||!VS.started||state!=='over')return;vsResTable([...VS.alive,...VS.order],false)}
-function vsResTable(order,fin){if(!VS)return;const nm=id=>esc((VS.names&&VS.names[id])||(VS.players.find(p=>p.id===id)||{}).nm||'？');const nA=fin?0:VS.alive.size;
-  const rows=order.map((id,i)=>{const me=id===VS.me,st=VS.st[id]||{},x=me?vsMyX():st.x,sc=me?score:(st.sc||0),live=!fin&&VS.alive.has(id);
-    return'<tr class="'+(me?'me':'')+'"><td class="rk">'+(live?'<small>対戦中</small>':(i+1)+'位')+'</td><td class="nm">'+nm(id)+(me?' <small>(あなた)</small>':'')+'</td><td>'+sc.toLocaleString()+'点</td><td>'+(x?x.s+' / '+x.r:'–')+'</td><td>'+(x?x.y:'–')+'</td></tr>'}).join('');
-  $('vsRes').innerHTML='<h3>'+(fin?'対戦結果':'途中経過')+'</h3><table class="vrt"><tr><th></th><th>名前</th><th>点数</th><th>黒牌<br>送/受</th><th>役満</th></tr>'+rows+'</table>'+(fin?'':'<p class="vrn">あと'+nA+'人が対戦中です</p>');$('vsRes').hidden=false}
 // 盤面の送信
 let vsT=0;function vsTick(){if(!VS||!VS.started||state==='title'||!grid)return;const bd=grid.map(r=>r.map(t=>t?String.fromCharCode(48+t.id):'.').join('')).join('');const c=cur?[cur.x,cur.y,cur.id]:null,key=bd+JSON.stringify(c)+score;
   if(key===VS.sentBd||performance.now()-vsT<150)return;VS.sentBd=key;vsT=performance.now();vsSend({t:'st',bd,sc:score,c})}
 function vsAttack(J){if(!VS||!VS.started)return;const han=J.ym?J.ym*13:J.han;VS.carry+=han;const n=Math.floor(VS.carry/2);VS.carry%=2;if(!n)return;
   const tg=[...VS.alive].filter(id=>id!==VS.me);if(!tg.length)return;const cnt={};for(let i=0;i<n;i++){const t=tg[rnd(tg.length)];cnt[t]=(cnt[t]||0)+1}
-  VS.sent+=n;Object.entries(cnt).forEach(([to,k])=>vsSend({t:'atk',to,n:k}));setTimeout(()=>floatTxt(COLS*CW/2,ROWS*CH*.82,'黒牌 ×'+n+' 送信！','#ff9a9a',20),400)}
+  Object.entries(cnt).forEach(([to,k])=>vsSend({t:'atk',to,n:k}));setTimeout(()=>floatTxt(COLS*CW/2,ROWS*CH*.82,'黒牌 ×'+n+' 送信！','#ff9a9a',20),400)}
 function vsDropBlack(){if(!VS||!VS.pend)return true;let n=Math.min(8,VS.pend);VS.pend-=n;const cols=[...Array(COLS).keys()].sort(()=>Math.random()-.5);let k=0;
   while(n>0){const open=cols.filter(c=>!grid[0][c]);if(!open.length)return false;const c=open[k++%open.length];let r=ROWS-1;while(r>=0&&grid[r][c])r--;if(r<0)continue;grid[r][c]={id:34,vr:-1-Math.random()*1.5,r};n--}
   SFX.hard();shake=Math.max(shake,10);refresh();return true}
@@ -1109,8 +1057,8 @@ async function rankTab(){const hb=$('hb');if(!rankOn()){hb.innerHTML='<h3>オン
   hb.innerHTML='<h3>オンラインランキング</h3><p>読み込み中…</p>';try{const L=await rankFetch();if(curTab!=='ランキング')return;
     hb.innerHTML='<h3>オンラインランキング</h3><p style="color:#9fb8ab;font-size:13px">名前：<b id="rkNm"></b>（オンライン対戦の画面で変えられます）</p><table>'+(L.length?L.map((x,i)=>'<tr class="'+(x.id===S.pid?'cur':'')+'"><td>'+(i+1)+'位　'+esc(x.nm)+' <small style="color:#9fb8ab">'+esc(x.rk)+'</small></td><td>'+x.sc.toLocaleString()+'点</td></tr>').join(''):'<tr><td>まだ記録がありません</td><td></td></tr>')+'</table>';$('rkNm').textContent=S.name||'名無し'}
   catch(e){hb.innerHTML='<h3>オンラインランキング</h3><p>読み込めませんでした。通信状況を確認してください。</p>'}}
-$('vsB').onclick=()=>{initAudio();vsOpen()};$('vsClose').onclick=vsClose;$('vsMake').onclick=vsCreate;$('vsJoin').onclick=vsJoin;$('vsGo').onclick=vsStartGame;$('vsLeaveB').onclick=()=>{vsLeave();vsStatus('部屋を出ました')};
-$('vsExit').onclick=()=>{vsLeave();$('vsRes').hidden=true;$('vsExit').hidden=true;goTitle()};
+$('vsB').onclick=()=>{initAudio();vsOpen()};$('vsClose').onclick=vsClose;let vsBusy=false;const vsOnce=f=>async()=>{if(vsBusy||VS)return;vsBusy=true;try{await f()}finally{const t0=Date.now(),chk=()=>{if(VS||Date.now()-t0>11000)vsBusy=false;else setTimeout(chk,300)};chk()}};$('vsMake').onclick=vsOnce(vsCreate);$('vsJoin').onclick=vsOnce(vsJoin);$('vsGo').onclick=vsStartGame;$('vsLeaveB').onclick=()=>{vsLeave();vsStatus('部屋を出ました')};
+$('vsExit').onclick=()=>{vsLeave();$('vsRes').hidden=true;$('vsExit').hidden=true;$('go').disabled=false;$('go').textContent='スタート'};
 setInterval(()=>{vsTick()},120);
 
 // ---- チュートリアル ----
