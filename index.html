@@ -422,7 +422,7 @@ function evalYaku(M,P,ctx,form,PS){
   const Y=[];const ym=(name,v)=>Y.push({name,v});
   const L=[];const h=(name,han)=>L.push({name,han});
   const doraN=ids=>ids.reduce((a,i)=>a+dora.filter(d=>d===i).length,0);
-  const fin0=()=>{if(Y.length){const k=Math.min(3,Y.reduce((a,y)=>a+y.v,0));return{ym:k,list:Y.map(y=>({name:y.name,han:y.v===2?'ダブル役満':'役満'})),han:0}}return{ym:0,list:L,han:L.reduce((a,y)=>a+y.han,0)}};
+  const fin0=()=>{if(Y.length){const k=Y.reduce((a,y)=>a+y.v,0);return{ym:k,list:Y.map(y=>({name:y.name,han:y.v===2?'ダブル役満':'役満'})),han:0}}return{ym:0,list:L,han:L.reduce((a,y)=>a+y.han,0)}};
   const sit=()=>{if(ctx.riverFull)h('河底逆転',1);if(ctx.comboN>=3)h('連環和',2);if(ctx.noDiscSince&&L.length)h('無捨和',1)};
   const fin=()=>{if(!Y.length&&L.length){const d=doraN(form==='chii'?PS.flat():[...M.flatMap(m=>m.ids),...(P?P.ids:[])]);if(d)L.push({name:'ドラ',han:d})}return fin0()};
   if(form==='hap'||form==='cross'){h(form==='hap'?'八方包囲':'十字刻',form==='hap'?5:4);if(ctx.allClear)h('清卓和',5);sit();return fin()}
@@ -487,7 +487,7 @@ function evalYaku(M,P,ctx,form,PS){
   return fin();
 }
 function pointsOf(r,n){
-  if(r.ym)return{pts:32000*r.ym,tier:r.ym>=3?'トリプル役満':r.ym===2?'ダブル役満':'役満',lvl:r.ym>=2?5:4};
+  if(r.ym)return{pts:32000*r.ym,tier:r.ym>=4?r.ym+'倍役満':r.ym===3?'トリプル役満':r.ym===2?'ダブル役満':'役満',lvl:r.ym>=2?5:4};
   const h=r.han;if(!h)return{pts:300*n,tier:'',lvl:0};
   let pts,tier='';
   if(h>=13){pts=32000;tier='数え役満'}else if(h>=11){pts=24000;tier='三倍満'}else if(h>=8){pts=16000;tier='倍満'}else if(h>=6){pts=12000;tier='跳満'}else if(h>=5){pts=8000;tier='満貫'}else pts=[0,1000,2000,3900,7700][h];
@@ -983,7 +983,7 @@ const TABS={
 <h3>役があるとき（翻数の合計で決まる）</h3><table>
 <tr><td>1翻</td><td>1,000</td></tr><tr><td>2翻</td><td>2,000</td></tr><tr><td>3翻</td><td>3,900</td></tr><tr><td>4翻</td><td>7,700</td></tr>
 <tr><td>5翻 満貫</td><td>8,000</td></tr><tr><td>6〜7翻 跳満</td><td>12,000</td></tr><tr><td>8〜10翻 倍満</td><td>16,000</td></tr><tr><td>11〜12翻 三倍満</td><td>24,000</td></tr>
-<tr><td>13翻以上 数え役満</td><td>32,000</td></tr><tr><td>役満</td><td>32,000</td></tr><tr><td>ダブル役満</td><td>64,000</td></tr></table>
+<tr><td>13翻以上 数え役満</td><td>32,000</td></tr><tr><td>役満</td><td>32,000</td></tr><tr><td>ダブル役満</td><td>64,000</td></tr><tr><td>トリプル役満</td><td>96,000</td></tr><tr><td>役満が重なるほど</td><td>32,000×個数（上限なし）</td></tr></table>
 <p>役の点数が「300点×面子数」より低いときは高いほうになります。役は同時に選んだ面子と雀頭だけで判定します。コンボのボーナスはこのあとに掛かります。</p>
 <p style="color:#9fb8ab;font-size:13px">点数と翻数はバランス調整用の暫定値です。</p>`,
  '役一覧':()=>YH.map(([cat,items])=>'<h3>'+cat+'</h3>'+items.map(([nm,rd,han,ds,ex,note])=>'<div class="card"><div class="nm"><b>'+nm+'</b>'+(ORIG.has(nm)?'<em class="og">オリジナル</em>':'')+'<i>'+rd+'</i><span>'+han+'</span></div>'+ds+(ex?(ex.dg?dgm(ex.dg):grp(ex)):'')+(note?'<div style="font-size:12px;color:#9fb8ab;margin-top:3px">'+note+'</div>':'')+'</div>').join('')).join(''),
