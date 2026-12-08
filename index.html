@@ -6,6 +6,8 @@
 <title>ラクパイ 落ちもの麻雀</title>
 <!-- オンラインランキングの保存先（Firebase Realtime Database のURL）。空ならランキングは無効 -->
 <meta name="rakupai-ranking" content="https://rakupai-default-rtdb.asia-southeast1.firebasedatabase.app/">
+<!-- ID/パスワードのログイン用（Firebase の「ウェブ API キー」）。空ならログインは準備中の表示 -->
+<meta name="rakupai-apikey" content="">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 40%27%3E%3Crect x=%272%27 y=%272%27 width=%2728%27 height=%2736%27 rx=%275%27 fill=%27%23fffdf5%27 stroke=%27%231aa982%27 stroke-width=%273%27/%3E%3Ctext x=%2716%27 y=%2729%27 font-size=%2722%27 text-anchor=%27middle%27 fill=%27%23d83a2a%27 font-weight=%27900%27%3E%E4%B8%AD%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;900&family=Shippori+Mincho+B1:wght@800&display=swap" rel="stylesheet">
@@ -197,7 +199,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 .vsl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.vsj{display:flex;gap:8px;margin-top:10px}.vsj input{flex:1;text-transform:uppercase;letter-spacing:.2em;font-weight:900}
 .vsc{text-align:center;font-size:14px}.vsc b{display:block;font:900 40px/1.2 "Zen Maru Gothic";letter-spacing:.18em;color:var(--gold);user-select:all;-webkit-user-select:all}
 .vsp{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #ffffff20;border-radius:10px;margin:4px 0}.vsp img{width:20px;height:25px}.vsp b{flex:1}.vspn{flex:1;min-width:0;display:flex}.vbt{color:#ffb38a!important;white-space:nowrap}.vsn{font-size:12px;color:var(--mute);text-align:right}
-#vsList{max-height:46vh;overflow-y:auto}.rkr{display:flex;align-items:center;gap:6px;min-width:0}.rkn{width:2em;text-align:right;color:var(--gold);flex:none}.vsbet{margin:8px 0;padding:8px 10px;border:1px dashed #ffffff30;border-radius:10px}.vsbet label{font-weight:900;display:flex;align-items:center;gap:8px}.vsbet input[type=checkbox]{width:22px;height:22px}#vsBetIn{margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}#vsBetIn[hidden]{display:none}#vsBetV{width:7em;min-height:40px;border-radius:8px;border:1px solid #ffffff40;background:#0e1714;color:var(--ink);font:inherit;font-size:16px;padding:0 8px}#vsBetNote{font-size:12px;color:var(--mute);margin:6px 0 0}.vsp small{color:var(--gold);font-size:11px}
+#vsList{max-height:46vh;overflow-y:auto}.acl{display:block;font-size:13px;color:#cfe3d8;margin:8px 0}.acl input{display:block;width:100%;box-sizing:border-box;min-height:44px;margin-top:4px;border-radius:10px;border:1px solid #ffffff40;background:#0e1714;color:var(--ink);font:inherit;font-size:16px;padding:0 12px}.acb{display:flex;gap:8px;margin:10px 0}.acb button{flex:1}.acst{min-height:1.4em;font-size:13px;font-weight:700}.rkr{display:flex;align-items:center;gap:6px;min-width:0}.rkn{width:2em;text-align:right;color:var(--gold);flex:none}.vsbet{margin:8px 0;padding:8px 10px;border:1px dashed #ffffff30;border-radius:10px}.vsbet label{font-weight:900;display:flex;align-items:center;gap:8px}.vsbet input[type=checkbox]{width:22px;height:22px}#vsBetIn{margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}#vsBetIn[hidden]{display:none}#vsBetV{width:7em;min-height:40px;border-radius:8px;border:1px solid #ffffff40;background:#0e1714;color:var(--ink);font:inherit;font-size:16px;padding:0 8px}#vsBetNote{font-size:12px;color:var(--mute);margin:6px 0 0}.vsp small{color:var(--gold);font-size:11px}
 .vss{color:#ffb38a;min-height:1.4em;text-align:center}#vsWait{text-align:center;color:var(--mute)}#vsWait[hidden],#vsGo[hidden],#vsJoinBox[hidden],#vsRoomBox[hidden],#vsExit[hidden]{display:none}
 .vrt{width:100%;border-collapse:collapse;font-size:13px}.vrt th{font-size:11px;color:var(--mute);font-weight:500;padding:2px 3px;line-height:1.2}.vrt td{padding:5px 3px;border-bottom:1px solid #ffffff14;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.vrt td.rk{color:var(--gold);font-weight:900;text-align:left}.vrt td.nm{text-align:left;max-width:7em;overflow:hidden;text-overflow:ellipsis}.vrt tr.me td{color:#ffe9b0;font-weight:900}.vrt small{font-size:10px;color:var(--mute);font-weight:500}.vrn{font-size:12px;color:var(--mute);text-align:center;margin:6px 0 0}
 .vr{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid #ffffff10}.vr b{color:var(--gold);width:2.6em}.vr span{margin-left:auto}.vr.me{color:#ffe9b0;font-weight:900}
@@ -316,7 +318,7 @@ function mergeSave(a,b){const n=a.t>=b.t?a:b,o=n===a?b:a,m=norm(JSON.parse(JSON.
   for(const k in m.rec)m.rec[k]=Math.max(a.rec[k],b.rec[k]);for(const k in o.yaku)m.yaku[k]=Math.max(m.yaku[k]||0,o.yaku[k]);for(const c in m.own)m.own[c]=[...new Set([...a.own[c],...b.own[c]])];return m}
 let S=DEF();try{S=norm(JSON.parse(localStorage.getItem(SKEY)||'null'));const old=+localStorage.getItem('rakupai2-hi')||0;if(old>S.best)S.best=old}catch(e){}
 let dbRef=null,saving=false,dirty=false,saveT=0;
-function save(now){S.t=Date.now();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(saveT);saveT=setTimeout(()=>{flush();if(typeof ySave==='function')ySave()},now?0:1500)}
+function save(now){S.t=Date.now();try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(saveT);saveT=setTimeout(()=>{flush();if(typeof ySave==='function')ySave();if(typeof acSave==='function')acSave()},now?0:1500)}
 async function flush(){if(!dbRef||saving||!dirty)return;saving=true;dirty=false;try{await dbRef.set(JSON.parse(JSON.stringify(S)))}catch(e){if(e&&e.code==='invalid_argument'||e&&e.code==='revoked')dbRef=null}saving=false;if(dirty)flush()}
 addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 (async()=>{try{if(!window.claude||!window.claude.use)return;const u=await window.claude.use('user'),db=await window.claude.use('db');if(!u||!db)return;const id=await u.id();if(!id)return;
@@ -995,7 +997,8 @@ const TABS={
    '<p style="color:#9fb8ab;font-size:13px">段位はこれまでに獲得した点数の合計（累計スコア）で上がります。雀聖・雀神は役満の回数も必要です。</p><table>'+RANKS.map((r,k)=>'<tr class="'+(k===i?'cur':'')+'"><td>'+r[0]+'</td><td>'+r[1].toLocaleString()+'点'+(r[2]?'＋役満'+r[2]+'回':'')+'</td></tr>').join('')+'</table>'},
  'ランキング':()=>{setTimeout(rankTab,0);return'<h3>オンラインランキング</h3><p>読み込み中…</p>'},
  '実績':()=>'<h3>プレイ実績</h3><table>'+REC.map(([k,l])=>{let v=k in S.rec?S.rec[k]:S[k];if(k==='maxHan')v=v>=13?(v>=26?'ダブル役満以上':'役満・13翻'):v+'翻';else v=v.toLocaleString()+(/Score|best|total|maxHit/i.test(k)?'点':k==='maxTiles'?'枚':/^bet/.test(k)?'pt':'回');return'<tr><td>'+l+'</td><td>'+v+'</td></tr>'}).join('')+'<tr><td>役図鑑</td><td>'+Object.keys(S.yaku).length+'種</td></tr></table><p style="color:#9fb8ab;font-size:13px">記録はこのページを閉じても保存されます（Claudeにサインインしていれば別の端末とも共有）。</p>',
- '称号':()=>{const got=TITLES.filter(t=>t[3]()).length;return'<div class="myplate">'+plateHTML(S.name||'プレイヤー',S.eq.plate,myTitle())+'</div><p style="text-align:center;color:#9fb8ab;font-size:13px;margin:0">解放 '+got+' / '+TITLES.length+'　名前はオンライン対戦の画面で変えられます</p>'+
+ 'アカウント':()=>typeof acHTML==='function'?acHTML():'<p>この版ではアカウント機能は使えません</p>',
+'称号':()=>{const got=TITLES.filter(t=>t[3]()).length;return'<div class="myplate">'+plateHTML(S.name||'プレイヤー',S.eq.plate,myTitle())+'</div><p style="text-align:center;color:#9fb8ab;font-size:13px;margin:0">解放 '+got+' / '+TITLES.length+'　名前はオンライン対戦の画面で変えられます</p>'+
    '<div class="ttl"><div class="tx"><b>称号なし</b><small>名前だけを表示</small></div>'+(myTitle()?'<button data-title="">使う</button>':'<button class="on" disabled>使用中</button>')+'</div>'+
    TITLES.map(([id,nm,ds,f])=>{const ok=f(),on=myTitle()===id;return'<div class="ttl'+(ok?'':' off')+'"><div class="tx"><b>'+(ok?nm:'？？？')+'</b><small>'+ds+'</small></div>'+(on?'<button class="on" disabled>使用中</button>':ok?'<button data-title="'+id+'">使う</button>':'')+'</div>'}).join('')},
  'ショップ':()=>'<div class="wallet">所持 '+S.pts.toLocaleString()+'pt　<small style="color:#9fb8ab;font-weight:500">（50点ごとに1pt）</small></div>'+Object.entries(SHOP).map(([c,{t,items}])=>'<h3>'+t+'</h3>'+items.map(([id,nm,pr,ds])=>{const own=S.own[c].includes(id),on=S.eq[c]===id;
@@ -1228,6 +1231,66 @@ $('vsBetV').onchange=e=>{if(!VS)return;const v=Math.max(0,Math.min(S.pts,Math.fl
 $('vsExit').onclick=()=>{vsLeave();$('vsRes').hidden=true;$('vsExit').hidden=true;goTitle()};
 setInterval(()=>{vsTick()},120);
 
+// ---- アカウント（Firebase Authentication。IDは内部で疑似メールに置き換える。データは users/<uid>/save） ----
+const AK=QS.get('authkey')||(document.querySelector('meta[name="rakupai-apikey"]')||{}).content||'';
+const AU=QS.get('auth')||'https://identitytoolkit.googleapis.com/v1',ATK=QS.get('auth')?QS.get('auth')+'/token':'https://securetoken.googleapis.com/v1/token';
+const ADB=()=>(QS.get('fb')||RANK_URL).replace(/\/$/,'');
+const AKEY='rakupai-acct',GKEY='rakupai-save-guest';
+let ACC=null;try{const a=JSON.parse(localStorage.getItem(AKEY)||'null');if(a&&a.uid&&a.rt)ACC=a}catch(e){}
+let acBusy=false,acLast=0,acErr='',acPT=0;
+const acOn=()=>/^AIza[0-9A-Za-z_-]{20,}$/.test(AK)||(!!QS.get('auth')&&!!AK);
+const acMail=id=>id.toLowerCase()+'@id.rakupai.game';
+const acKeep=()=>{try{ACC?localStorage.setItem(AKEY,JSON.stringify(ACC)):localStorage.removeItem(AKEY)}catch(e){}};
+function acMsg(m){m=String(m||'');
+  if(/EMAIL_EXISTS/.test(m))return'そのIDはすでに使われています。別のIDにしてください';
+  if(/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD|INVALID_EMAIL/.test(m))return'IDかパスワードが違います';
+  if(/WEAK_PASSWORD/.test(m))return'パスワードは6文字以上にしてください';
+  if(/OPERATION_NOT_ALLOWED|CONFIGURATION_NOT_FOUND/.test(m))return'まだログインが使えない設定です（Firebaseでメール/パスワードを有効にしてください）';
+  if(/TOO_MANY_ATTEMPTS/.test(m))return'試した回数が多すぎます。しばらく待ってからもう一度どうぞ';
+  if(/USER_DISABLED/.test(m))return'このアカウントは使えなくなっています';
+  if(/API key|API_KEY/.test(m))return'APIキーが正しくありません';
+  if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|Permission|401/.test(m))return'ログインの期限が切れました。もう一度ログインしてください';
+  return'通信できませんでした。電波の良い所でもう一度試してください'}
+async function acPost(url,body,form){const r=await fetch(url+(url.includes('?')?'&':'?')+'key='+encodeURIComponent(AK),{method:'POST',headers:{'Content-Type':form?'application/x-www-form-urlencoded':'application/json'},body:form?new URLSearchParams(body).toString():JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error((d.error&&d.error.message)||('http '+r.status));return d}
+async function acTok(a){if(!a)throw new Error('no login');if(a.tok&&a.exp>Date.now()+60000)return a.tok;
+  const d=await acPost(ATK,{grant_type:'refresh_token',refresh_token:a.rt},true);a.tok=d.id_token;a.rt=d.refresh_token||a.rt;a.exp=Date.now()+(+d.expires_in||3600)*1000;if(a===ACC)acKeep();return a.tok}
+async function acDb(method,body){const a=ACC,t=await acTok(a);const r=await fetch(ADB()+'/users/'+a.uid+'/save.json?auth='+encodeURIComponent(t),method==='GET'?{}:{method,body:JSON.stringify(body)});
+  if(r.status===401||r.status===403){a.tok='';throw new Error('Permission')}if(!r.ok)throw new Error('http '+r.status);return r.json()}
+// 保存（save() から呼ばれる。連続保存はまとめる）
+function acSave(){if(!ACC||!acOn())return;clearTimeout(acPT);acPT=setTimeout(acPush,1200)}
+async function acPush(){if(!ACC||!acOn())return;if(acBusy){acSave();return}acBusy=true;try{await acDb('PUT',JSON.parse(JSON.stringify(S)));acLast=Date.now();acErr=''}catch(e){acErr=acMsg(e.message)}acBusy=false;acView()}
+addEventListener('visibilitychange',()=>{if(document.hidden&&ACC)acPush()});
+function acApply(nS){S=nS;try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}applySkin();metaLine();if(typeof titleCheck==='function'){titSeen=null;titleCheck()}}
+async function acEnter(kind,id,pw){
+  if(!/^[A-Za-z0-9_]{3,16}$/.test(id))throw new Error('ID は半角の英数字と _ で3〜16文字にしてください');
+  if(pw.length<6)throw new Error('パスワードは6文字以上にしてください');
+  const d=await acPost(AU+'/accounts:'+kind,{email:acMail(id),password:pw,returnSecureToken:true});
+  const wasGuest=!ACC;ACC={id,uid:d.localId,rt:d.refreshToken,tok:d.idToken,exp:Date.now()+(+d.expiresIn||3600)*1000};
+  let cloud=null;try{cloud=await acDb('GET')}catch(e){ACC=null;throw e}
+  if(wasGuest){try{localStorage.setItem(GKEY,JSON.stringify(S))}catch(e){}}
+  if(cloud&&typeof cloud==='object'){acApply(norm(cloud));acKeep();acLast=Date.now();return'ログインしました。'+id+' のデータを読み込みました'}
+  // 新しいアカウント：いまの進み具合をそのままアカウントに移す
+  if(!S.name)S.name=id.slice(0,12);acKeep();save(true);await acPush();try{localStorage.removeItem(GKEY)}catch(e){}
+  return kind==='signUp'?'登録しました。いまのptや買ったものは '+id+' に保存されました':'ログインしました'}
+function acOut(){if(!ACC)return;acPush();ACC=null;acKeep();let g=null;try{g=JSON.parse(localStorage.getItem(GKEY)||'null');localStorage.removeItem(GKEY)}catch(e){}acApply(g?norm(g):DEF());save(true)}
+// 起動時：アカウントの最新データと合わせる
+(async()=>{if(!ACC||!acOn())return;try{const c=await acDb('GET');if(c&&typeof c==='object'){acApply(mergeSave(S,norm(c)))}acLast=Date.now();save(true)}catch(e){acErr=acMsg(e.message)}acView()})();
+function acView(){if(curTab!=='アカウント'||$('help').hidden)return;const hb=$('hb'),f=document.activeElement&&document.activeElement.id,v1=$('acId')?$('acId').value:'',v2=$('acPw')?$('acPw').value:'';hb.innerHTML=acHTML();if($('acId'))$('acId').value=v1;if($('acPw'))$('acPw').value=v2;if(f&&$(f))$(f).focus()}
+function acHTML(){
+  if(!acOn())return'<h3>アカウント</h3><p>アカウント機能はまだ準備中です。</p>';
+  if(ACC)return'<h3>アカウント</h3><div class="myplate">'+plateHTML(S.name||ACC.id,S.eq.plate,myTitle())+'</div><table><tr><td>ID</td><td><b>'+escH(ACC.id)+'</b> でログイン中</td></tr><tr><td>保存</td><td>'+(acErr?'<span style="color:#ff8a8a">'+escH(acErr)+'</span>':acBusy?'保存中…':acLast?'保存済み（'+new Date(acLast).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+'）':'—')+'</td></tr></table>'+
+    '<p style="color:#9fb8ab;font-size:13px">pt・買ったもの・称号・記録はこのアカウントに自動で保存されます。別の端末でも同じIDでログインすると続きから遊べます。</p><div class="acb"><button class="big" id="acSv">今すぐ保存</button><button class="sub" id="acOut">ログアウト</button></div>'+(acErr&&/期限/.test(acErr)?'<p class="acst">ログアウトしてから、もう一度ログインしてください。</p>':'');
+  return'<h3>アカウント</h3><p style="font-size:13px;color:#9fb8ab">IDとパスワードを登録すると、pt・買ったもの・称号・記録が保存され、別の端末でも引き継げます。メールアドレスは使いません。</p>'+
+    '<label class="acl">ID（半角英数字と _、3〜16文字）<input id="acId" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false"></label>'+
+    '<label class="acl">パスワード（6文字以上）<input id="acPw" type="password" maxlength="64" autocomplete="current-password"></label>'+
+    '<div class="acb"><button class="big" id="acIn">ログイン</button><button class="sub" id="acReg">新しく登録</button></div><p class="acst" id="acSt"></p>'+
+    '<p style="font-size:12px;color:#9fb8ab">・はじめて登録すると、いま遊んでいるデータがそのままアカウントに移ります。<br>・すでにあるIDでログインすると、そのアカウントのデータに切り替わります（ログアウトすると元に戻ります）。<br>・パスワードを忘れると元に戻せないので、メモしておいてください。</p>'}
+async function acDo(kind){if(acBusy)return;const id=($('acId').value||'').trim(),pw=$('acPw').value||'',st=$('acSt');acBusy=true;st.textContent=kind==='signUp'?'登録しています…':'ログインしています…';st.style.color='';
+  try{const m=await acEnter(kind,id,pw);acBusy=false;acView();if(typeof pop==='function')pop(kind==='signUp'?'登録しました':'ログインしました',m)}catch(e){acBusy=false;const s2=$('acSt');if(s2){s2.textContent=/^ID |^パスワード/.test(e.message)?e.message:acMsg(e.message);s2.style.color='#ff8a8a'}}}
+$('hb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='acIn')acDo('signInWithPassword');else if(b.id==='acReg')acDo('signUp');else if(b.id==='acSv'){acPush();acView()}else if(b.id==='acOut'){acOut();acView();pop('ログアウトしました','')}});
+$('hb').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='acPw'||e.target.id==='acId'))acDo('signInWithPassword')});
 // ---- チュートリアル ----
 let tutI=0,tutTk=0,tutOk=false;
 const tI=a=>'<div class="ex">'+a.map(g=>'<div>'+g.map(id=>img(id)).join('')+'</div>').join('')+'</div>';
