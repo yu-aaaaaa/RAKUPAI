@@ -701,7 +701,7 @@ function record(J,tiles){if(tutOn)return;gS.tiles+=tiles;if(J.form==='m')gS.ment
   R2.maxTiles=Math.max(R2.maxTiles,tiles);R2.maxCombo=Math.max(R2.maxCombo,combo);R2.maxHit=Math.max(R2.maxHit,J.final);R2.maxHan=Math.max(R2.maxHan,J.ym?13*J.ym:J.han);
   if(J.form==='m')R2.mentsu+=J.n;if(J.yon)R2.yon++;if(J.form==='chii')R2.chii++;if(J.form==='kok')R2.kok++;
   if(J.ym||J.han>=13){R2.ymTotal++;gameYm++;R2.ymGame=Math.max(R2.ymGame,gameYm)}
-  const fresh=[];J.list.forEach(y=>{const b=yakuBase(y.name);if(b==='ドラ')return;if(!S.yaku[b])fresh.push(b);S.yaku[b]=(S.yaku[b]||0)+1});
+  const fresh=[];J.list.forEach(y=>{const b=yakuBase(y.name);if(!S.yaku[b])fresh.push(b);S.yaku[b]=(S.yaku[b]||0)+1});
   if(fresh.length)setTimeout(()=>floatTxt(COLS*CW/2,ROWS*CH*.2,'図鑑に登録：'+fresh.slice(0,2).join('・'),'#9fe0ff',16),900);
   S.best=Math.max(S.best,score);save()}
 function confetti(n){const W=innerWidth;for(let i=0;i<n;i++)conf.push({x:Math.random()*W,y:-20-Math.random()*innerHeight*.6,vx:(Math.random()-.5)*.08,vy:.12+Math.random()*.2,rot:Math.random()*6,vr:(Math.random()-.5)*.01,w:5+Math.random()*6,h:8+Math.random()*8,c:RB[rnd(5)]})}
