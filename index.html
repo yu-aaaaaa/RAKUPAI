@@ -115,6 +115,26 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 .frame.f-urushi{background:linear-gradient(165deg,#ffffff30,transparent 30%),linear-gradient(160deg,#d0402c,#7a160c 60%,#a8281a)}
 .frame.f-goldleaf{background:linear-gradient(115deg,#fff3c0,#c8951e 30%,#ffe9a0 48%,#a8740a 70%,#f2d27a);background-size:200% 100%;animation:gl 4s linear infinite}
 @keyframes gl{to{background-position:200% 0}}
+.np{display:inline-flex;flex-direction:column;justify-content:center;min-width:0;max-width:100%;padding:3px 10px;border-radius:8px;line-height:1.15;background:#ffffff10;border:1px solid #ffffff2e;vertical-align:middle;color:var(--ink)}
+.np i{font-style:normal;font-size:10px;font-weight:700;color:#f2c14e;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np b{font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.np-s{padding:1px 6px;border-radius:5px}.np-s i{font-size:8px}.np-s b{font-size:11px}
+.np-kifuda{background:repeating-linear-gradient(92deg,#ffffff12 0 1px,transparent 1px 6px),linear-gradient(160deg,#a8794a,#6b4626);border-color:#d8b07a}
+.np-matcha{background:linear-gradient(160deg,#6f8f3e,#3b5420);border-color:#a8c27a}
+.np-ai{background:linear-gradient(160deg,#2d5c9a,#0f2548);border-color:#7fa6d8}
+.np-sakura{background:linear-gradient(160deg,#ffd6e2,#f2a3bb);border-color:#fff0f4;color:#5a1f33}.np-sakura i{color:#b0284f}
+.np-sumi{background:radial-gradient(ellipse at 20% 30%,#ffffff22,transparent 40%),radial-gradient(ellipse at 80% 70%,#ffffff18,transparent 45%),linear-gradient(160deg,#3a3d42,#121316);border-color:#8a8f96}
+.np-nami{background:radial-gradient(circle at 50% 100%,transparent 6px,#ffffff22 7px,transparent 8px) 0 0/16px 8px,linear-gradient(160deg,#1f5f7a,#0b2c3d);border-color:#7fc7e0}
+.np-asanoha{background:repeating-linear-gradient(60deg,#ffffff16 0 1px,transparent 1px 9px),repeating-linear-gradient(-60deg,#ffffff16 0 1px,transparent 1px 9px),linear-gradient(160deg,#7a3b5a,#3d1a2c);border-color:#d79bbb}
+.np-gin{background:linear-gradient(160deg,#2a2e33,#15171a);border:2px solid #d4dae0;box-shadow:inset 0 0 0 1px #7b848e}
+.np-kin{background:linear-gradient(160deg,#3a2a08,#1a1204);border:2px solid #f2c14e;box-shadow:inset 0 0 0 1px #a8740a}
+.np-neon{background:#0b0f1a;border-color:#6bf3ff;box-shadow:0 0 8px #6bf3ffaa,inset 0 0 6px #6bf3ff55}.np-neon b{color:#dffbff;text-shadow:0 0 6px #6bf3ff}.np-neon i{color:#ff9cf0;text-shadow:0 0 5px #ff6be0}
+.np-yozora{background:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 60%,#fff,transparent),radial-gradient(1px 1px at 45% 80%,#ffe9a0,transparent),radial-gradient(1px 1px at 85% 20%,#fff,transparent),linear-gradient(160deg,#1d2558,#04061a);border-color:#8a96e0}
+.np-niji{background:linear-gradient(90deg,#ff6b6b,#ffd56b,#7bff9c,#6bd5ff,#c08bff,#ff6b6b);background-size:300% 100%;animation:gl 6s linear infinite;border-color:#fff}.np-niji b{color:#1a1a1a;text-shadow:0 0 3px #fff}.np-niji i{color:#5a1a6a}
+.hb .item .pv.pvp{width:120px;height:44px;background:transparent}
+.ttl{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid #ffffff18;border-radius:10px;margin:6px 0}.ttl.off{opacity:.45}.ttl .tx{flex:1}.ttl .tx b{display:block}.ttl .tx small{color:var(--mute);font-size:12px}
+.ttl button{min-height:36px;min-width:64px;border-radius:18px;border:0;font:900 13px "Zen Maru Gothic";background:#2b3b35;color:#fff;cursor:pointer}.ttl button.on{background:var(--gold);color:#2a1a00}
+.myplate{display:flex;justify-content:center;margin:6px 0 10px}.myplate .np{min-width:60%;padding:6px 14px}.myplate .np b{font-size:17px}.myplate .np i{font-size:11px}
 .frame.f-shiraki{background:repeating-linear-gradient(91deg,#00000010 0 1px,transparent 1px 8px),linear-gradient(160deg,#f2e2bf,#c9a671 60%,#e3cc9c)}
 .frame.f-sakuraw{background:repeating-linear-gradient(92deg,#ffffff10 0 1px,transparent 1px 7px),linear-gradient(160deg,#c9786a,#7a3b31 60%,#a65a4c)}
 .frame.f-gin{background:linear-gradient(115deg,#f4f6f8,#9aa3ad 30%,#e8ecf0 48%,#7b848e 70%,#d4dae0);background-size:200% 100%;animation:gl 6s linear infinite}
@@ -171,12 +191,13 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 .hb .tutcard svg{width:64px;height:76px;flex:none}.hb .tutcard b{display:block;font:800 16px "Shippori Mincho B1",serif;color:var(--gold)}.hb .tutcard small{display:block;color:var(--mute);font-size:12px;margin-bottom:6px}.hb .tutcard .big{min-height:40px;font-size:15px;padding:0 18px}
 
 .opp{display:none}.app.vs .wrap{justify-content:flex-start;gap:6px;align-items:flex-start}.app.vs .opp{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;max-width:130px;height:100%;overflow:hidden}
-.op .frame{padding:3px;border-radius:6px}.op canvas{display:block;border-radius:3px}.op .on{display:flex;justify-content:space-between;gap:4px;font-size:11px;line-height:1.3}.op .on b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.op .on span{color:var(--gold)}.op.dead{opacity:.6}.op.lag{opacity:.5}.op.lag .on b::after{content:' 通信中…';color:#ffb38a;font-weight:500}
+.op .frame{padding:3px;border-radius:6px;width:fit-content;margin:0 auto}.op canvas{display:block;border-radius:3px}.op .on{display:flex;justify-content:space-between;gap:4px;font-size:11px;line-height:1.3}.op .on .onm{min-width:0;overflow:hidden;display:block}.op .on .onm .np{max-width:100%}.op .on .osc{color:var(--gold);flex:none}.opn{font-size:11px;color:var(--mute);text-align:center}.op.dead{opacity:.6}.op.lag{opacity:.5}.op.lag .on .osc::before{content:'通信中 ';color:#ffb38a;font-weight:500}
 .vsb{border-color:#ff8a8a;color:#ffd0d0}
 .vsP .hb{display:flex;flex-direction:column;gap:10px;align-items:stretch}.vsP input{min-height:42px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff10;color:var(--ink);font:inherit;font-size:16px;padding:0 12px;width:100%}
 .vsl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.vsj{display:flex;gap:8px;margin-top:10px}.vsj input{flex:1;text-transform:uppercase;letter-spacing:.2em;font-weight:900}
 .vsc{text-align:center;font-size:14px}.vsc b{display:block;font:900 40px/1.2 "Zen Maru Gothic";letter-spacing:.18em;color:var(--gold);user-select:all;-webkit-user-select:all}
-.vsp{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #ffffff20;border-radius:10px;margin:4px 0}.vsp img{width:20px;height:25px}.vsp b{flex:1}.vsp small{color:var(--gold);font-size:11px}
+.vsp{display:flex;align-items:center;gap:6px;padding:6px 8px;border:1px solid #ffffff20;border-radius:10px;margin:4px 0}.vsp img{width:20px;height:25px}.vsp b{flex:1}.vspn{flex:1;min-width:0;display:flex}.vbt{color:#ffb38a!important;white-space:nowrap}.vsn{font-size:12px;color:var(--mute);text-align:right}
+#vsList{max-height:46vh;overflow-y:auto}.rkr{display:flex;align-items:center;gap:6px;min-width:0}.rkn{width:2em;text-align:right;color:var(--gold);flex:none}.vsbet{margin:8px 0;padding:8px 10px;border:1px dashed #ffffff30;border-radius:10px}.vsbet label{font-weight:900;display:flex;align-items:center;gap:8px}.vsbet input[type=checkbox]{width:22px;height:22px}#vsBetIn{margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}#vsBetIn[hidden]{display:none}#vsBetV{width:7em;min-height:40px;border-radius:8px;border:1px solid #ffffff40;background:#0e1714;color:var(--ink);font:inherit;font-size:16px;padding:0 8px}#vsBetNote{font-size:12px;color:var(--mute);margin:6px 0 0}.vsp small{color:var(--gold);font-size:11px}
 .vss{color:#ffb38a;min-height:1.4em;text-align:center}#vsWait{text-align:center;color:var(--mute)}#vsWait[hidden],#vsGo[hidden],#vsJoinBox[hidden],#vsRoomBox[hidden],#vsExit[hidden]{display:none}
 .vrt{width:100%;border-collapse:collapse;font-size:13px}.vrt th{font-size:11px;color:var(--mute);font-weight:500;padding:2px 3px;line-height:1.2}.vrt td{padding:5px 3px;border-bottom:1px solid #ffffff14;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.vrt td.rk{color:var(--gold);font-weight:900;text-align:left}.vrt td.nm{text-align:left;max-width:7em;overflow:hidden;text-overflow:ellipsis}.vrt tr.me td{color:#ffe9b0;font-weight:900}.vrt small{font-size:10px;color:var(--mute);font-weight:500}.vrn{font-size:12px;color:var(--mute);text-align:center;margin:6px 0 0}
 .vr{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid #ffffff10}.vr b{color:var(--gold);width:2.6em}.vr span{margin-left:auto}.vr.me{color:#ffe9b0;font-weight:900}
@@ -229,10 +250,10 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 <div class="help vsP" id="vsP" hidden>
   <div class="hh"><h2>オンライン対戦</h2><button class="rs" id="vsClose">閉じる</button></div>
   <div class="hb">
-    <p>2〜4人で対戦できます。役をつけてツモすると、翻数の半分（端数は持ち越し）だけ<b>黒牌</b>が相手の盤面に降ります。黒牌は面子にならず、隣の牌をツモ（またはカン）で消すと一緒に消えます。最後まで生き残った人の勝ち！</p>
+    <p>2〜16人で対戦できます。役をつけてツモすると、翻数の半分（端数は持ち越し）だけ<b>黒牌</b>が相手の盤面に降ります。黒牌は面子にならず、隣の牌をツモ（またはカン）で消すと一緒に消えます。最後まで生き残った人の勝ち！</p>
     <label class="vsl">名前 <input id="vsName" maxlength="12" placeholder="プレイヤー"></label>
     <div id="vsJoinBox"><button class="big" id="vsMake">部屋を作る</button><div class="vsj"><input id="vsIn" maxlength="5" placeholder="部屋コード" autocapitalize="characters"><button class="big" id="vsJoin">参加</button></div></div>
-    <div id="vsRoomBox" hidden><div class="vsc">部屋コード <b id="vsCode"></b></div><div id="vsList"></div><button class="big" id="vsGo">スタート</button><p id="vsWait">ホストがスタートするのを待っています…</p><button class="sub" id="vsLeaveB">部屋を出る</button></div>
+    <div id="vsRoomBox" hidden><div class="vsc">部屋コード <b id="vsCode"></b></div><div id="vsList"></div><div class="vsbet"><label><input type="checkbox" id="vsBetOn"> 賭け麻雀モード</label><div id="vsBetIn" hidden>賭けるpt <input id="vsBetV" type="number" min="0" step="10" inputmode="numeric"> <small id="vsBetMax"></small></div><p id="vsBetNote"></p></div><button class="big" id="vsGo">スタート</button><p id="vsWait">ホストがスタートするのを待っています…</p><button class="sub" id="vsLeaveB">部屋を出る</button></div>
     <p class="vss" id="vsSt"></p>
   </div>
 </div>
@@ -256,16 +277,39 @@ const SHOP={
  board:{t:'盤面の背景',items:[['green','深緑の羅紗',0,'標準'],['navy','紺碧の羅紗',600,'深い青'],['wine','臙脂の羅紗',600,'深い赤'],['star','星空',2000,'夜空に星がまたたく'],['matcha','抹茶の羅紗',800,'落ち着いた抹茶色'],['sumi','墨染めの羅紗',800,'目にやさしい灰色'],['yuyake','夕焼け',1500,'茜色から紫へのグラデーション'],['yozakura','夜桜',2500,'夜空に桜の花びらが舞う']]},
  frame:{t:'木枠',items:[['walnut','胡桃',0,'標準'],['ebony','黒檀',800,'黒い高級木材'],['urushi','朱漆',1200,'朱色の漆塗り'],['goldleaf','金箔',3000,'金箔張りで輝く'],['shiraki','白木',800,'明るい檜の白木'],['sakuraw','桜材',1200,'ほんのり赤い桜の木'],['gin','銀箔',2500,'銀箔張りで静かに光る'],['raden','螺鈿',4000,'貝殻の虹色がゆらめく']]},
  fx:{t:'ツモ時のエフェクト',items:[['gold','金粉',0,'金色の火花'],['sakura','桜吹雪',1500,'消えた牌が花びらになって舞う'],['thunder','雷光',2000,'稲妻が面子に落ちる'],['fire','業火',2000,'炎が立ち昇る'],['momiji','紅葉',1500,'消えた牌が紅葉になって舞う'],['mizu','水しぶき',1500,'澄んだ水しぶきが跳ねる'],['hoshi','星屑',2000,'小さな星がきらめいて散る']]},
+ plate:{t:'ネームプレート',items:[['std','無地',0,'標準'],['kifuda','木札',300,'温かみのある木の札'],['matcha','抹茶',800,'落ち着いた抹茶色'],['ai','藍染',800,'深い藍色'],['sakura','桜',1200,'淡い桜色'],['sumi','墨流し',1500,'墨が流れる模様'],['nami','青海波',1800,'波の文様'],['asanoha','麻の葉',1800,'麻の葉の文様'],['gin','銀縁',2000,'銀の縁取り'],['kin','金縁',2500,'金の縁取り'],['neon','ネオン',3000,'光る縁取り'],['yozora','星空',3500,'星がまたたく夜空'],['niji','虹',4000,'虹色が流れる']]},
  ym:{t:'役満成立時の特殊演出',items:[['rainbow','虹色の紙吹雪',0,'標準'],['hanabi','大花火',3000,'画面いっぱいに花火'],['goldrain','黄金の雨',3500,'金貨が降り注ぐ'],['ysakura','桜吹雪',2500,'画面を桜の花びらが横切る'],['goko','後光',3000,'画面の中央から光が差す'],['ryusei','流星群',3500,'流れ星が次々と流れる'],['enso','朱の円相',4000,'朱色の筆で大きな円を描く']]}
 };
+// ---- 称号（条件を満たすと解放）----
+const yk=n=>S.yaku[n]||0,rc=k=>S.rec[k]||0;
+const TITLES=[
+ ['minarai','雀士見習い','1回プレイする',()=>S.plays>=1],['joren','常連さん','10回プレイする',()=>S.plays>=10],['jukuren','熟練の打ち手','50回プレイする',()=>S.plays>=50],['hyakusen','百戦錬磨','100回プレイする',()=>S.plays>=100],['pai','牌に生きる者','300回プレイする',()=>S.plays>=300],
+ ['b1','一万点の壁','1プレイで10,000点',()=>S.best>=10000],['b5','五万点クラブ','1プレイで50,000点',()=>S.best>=50000],['b10','十万点超え','1プレイで100,000点',()=>S.best>=100000],['b30','三十万の猛者','1プレイで300,000点',()=>S.best>=300000],['b100','百万点の伝説','1プレイで1,000,000点',()=>S.best>=1000000],
+ ['shodan','有段者','段位「初段」に到達',()=>rankIdx()>=5],['godan','五段の腕前','段位「五段」に到達',()=>rankIdx()>=9],['judan','十段の頂','段位「十段」に到達',()=>rankIdx()>=14],['jansei','雀聖','段位「雀聖」に到達',()=>rankIdx()>=15],['janshin','雀神','段位「雀神」に到達',()=>rankIdx()>=16],
+ ['ym1','役満デビュー','役満を1回あがる',()=>rc('ymTotal')>=1],['ym10','役満ハンター','役満を10回あがる',()=>rc('ymTotal')>=10],['ym50','役満王','役満を50回あがる',()=>rc('ymTotal')>=50],['ichigeki','一撃必殺','1回で32,000点以上',()=>rc('maxHit')>=32000],
+ ['ren5','連鎖の名手','5コンボを達成',()=>rc('maxCombo')>=5],['ren10','連鎖の鬼','10コンボを達成',()=>rc('maxCombo')>=10],['kan10','槓の匠','カンを10回',()=>rc('kan')>=10],['kan50','槓王','カンを50回',()=>rc('kan')>=50],['men1k','千の面子','累計1,000面子を消す',()=>rc('mentsu')>=1000],
+ ['yon','四面一頭の使い手','四面一頭を10回',()=>yk('四面一頭')>=10],['pair','ペアの達人','七対子を5回',()=>yk('七対子')>=5],['tanyao','タンヤオ好き','断么九を30回',()=>yk('断么九')>=30],['pinfu','平和主義者','平和を10回',()=>yk('平和')>=10],['ittsu','一気呵成','一気通貫をあがる',()=>yk('一気通貫')>=1],['chinitsu','一色染め','清一色をあがる',()=>yk('清一色')>=1],
+ ['haisui','背水の陣','背水和を5回',()=>yk('背水和')>=5],['gyakuten','逆転の雀士','河底逆転をあがる',()=>yk('河底逆転')>=1],['kaidan','階段職人','三色階段をあがる',()=>yk('三色階段')>=1],['juji','十字の使者','十字刻をあがる',()=>yk('十字刻')>=1],['happo','包囲網','八方包囲をあがる',()=>yk('八方包囲')>=1],
+ ['kokushi','十三の覇者','国士無双をあがる',()=>yk('国士無双')>=1],['daisan','三元の支配者','大三元をあがる',()=>yk('大三元')>=1],['suanko','暗刻の魔術師','四暗刻をあがる',()=>yk('四暗刻')>=1],['tsuiso','字牌の求道者','字一色をあがる',()=>yk('字一色')>=1],['ryuiso','緑の守護者','緑一色をあがる',()=>yk('緑一色')>=1],
+ ['churen','九蓮の奇跡','九蓮宝燈をあがる',()=>yk('九蓮宝燈')>=1],['daisushi','風を統べる者','大四喜をあがる',()=>yk('大四喜')>=1],['tenho','天に愛された者','天和をあがる',()=>yk('天和')>=1],['isso','一掃の英雄','一掃をあがる',()=>yk('一掃')>=1],['goanko','五暗刻の怪物','五暗刻をあがる',()=>yk('五暗刻')>=1],['renkan','連環の神','連環四暗刻をあがる',()=>yk('連環四暗刻')>=1],
+ ['zukan20','役の収集家','役図鑑を20種類うめる',()=>Object.keys(S.yaku).length>=20],['zukan40','役図鑑マスター','役図鑑を40種類うめる',()=>Object.keys(S.yaku).length>=40],
+ ['vs1','オンラインデビュー','オンライン対戦を1回',()=>rc('vsPlay')>=1],['vsw1','初勝利','オンライン対戦で1位',()=>rc('vsWin')>=1],['vsw10','連戦連勝','オンライン対戦で10回1位',()=>rc('vsWin')>=10],['vsw50','対戦の覇者','オンライン対戦で50回1位',()=>rc('vsWin')>=50],
+ ['bet1k','勝負師','賭けで合計1,000pt勝つ',()=>rc('betWon')>=1000],['bet10k','大勝負師','賭けで合計10,000pt勝つ',()=>rc('betWon')>=10000],['betl','負けても笑う','賭けで合計5,000pt負ける',()=>rc('betLost')>=5000],
+ ['collect','コレクター','ショップの品を20個そろえる',()=>Object.values(S.own).reduce((a,l)=>a+l.length,0)>=20],['odaijin','お大尽','50,000ptを持つ',()=>S.pts>=50000]];
+const TITLE_BY=Object.fromEntries(TITLES.map(t=>[t[0],t])),PLATE_IDS=new Set(SHOP.plate.items.map(i=>i[0]));
+const escH=v=>String(v==null?'':v).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function myTitle(){const t=TITLE_BY[S.eq.title];return t&&t[3]()?S.eq.title:''}
+// ネームプレート：称号を名前の上に小さく表示。sz='s' は小さめ（相手の盤面・表の中）
+function plateHTML(nm,pl,ti,sz){const p=PLATE_IDS.has(pl)?pl:'std',t=TITLE_BY[ti];return'<span class="np np-'+p+(sz?' np-'+sz:'')+'">'+(t?'<i>'+escH(t[1])+'</i>':'')+'<b>'+escH(String(nm||'').slice(0,12))+'</b></span>'}
 const RANKS=[['5級',0],['4級',10000],['3級',30000],['2級',60000],['1級',100000],['初段',160000],['二段',250000],['三段',400000],['四段',600000],['五段',850000],['六段',1200000],['七段',1600000],['八段',2100000],['九段',2800000],['十段',3600000],['雀聖',5000000,1],['雀神',8000000,10]];
-const REC=[['best','最高スコア'],['plays','プレイ回数'],['total','累計スコア'],['maxTiles','最大同時消去枚数'],['maxCombo','最大連鎖（コンボ）数'],['ymTotal','累計役満回数'],['ymGame','1プレイ中の最多役満回数'],['maxHit','1回の最高得点'],['maxHan','最高翻数'],['mentsu','累計消去面子数'],['yon','四面一頭の回数'],['chii','七対子の回数'],['kok','国士無双の回数'],['kan','カンの回数']];
+const REC=[['best','最高スコア'],['plays','プレイ回数'],['total','累計スコア'],['maxTiles','最大同時消去枚数'],['maxCombo','最大連鎖（コンボ）数'],['ymTotal','累計役満回数'],['ymGame','1プレイ中の最多役満回数'],['maxHit','1回の最高得点'],['maxHan','最高翻数'],['mentsu','累計消去面子数'],['yon','四面一頭の回数'],['chii','七対子の回数'],['kok','国士無双の回数'],['kan','カンの回数'],['vsPlay','オンライン対戦の回数'],['vsWin','オンライン対戦の勝利数'],['betWon','賭けで勝ち取ったpt'],['betLost','賭けで失ったpt']];
 const SKEY='rakupai-save-v1';
-const DEF=()=>({v:1,t:0,name:'',pid:'',rankBest:0,tutDone:0,kr:0,dr:0,pts:0,total:0,plays:0,best:0,rec:{kan:0,maxTiles:0,ymTotal:0,ymGame:0,maxCombo:0,maxHit:0,maxHan:0,mentsu:0,yon:0,chii:0,kok:0},yaku:{},own:{tile:['std'],board:['green'],frame:['walnut'],fx:['gold'],ym:['rainbow']},eq:{tile:'std',board:'green',frame:'walnut',fx:'gold',ym:'rainbow'}});
+const DEF=()=>({v:1,t:0,name:'',pid:'',rankBest:0,tutDone:0,kr:0,dr:0,pts:0,total:0,plays:0,best:0,rec:{kan:0,maxTiles:0,ymTotal:0,ymGame:0,maxCombo:0,maxHit:0,maxHan:0,mentsu:0,yon:0,chii:0,kok:0,vsPlay:0,vsWin:0,betWon:0,betLost:0},yaku:{},own:{tile:['std'],board:['green'],frame:['walnut'],fx:['gold'],ym:['rainbow'],plate:['std']},eq:{tile:'std',board:'green',frame:'walnut',fx:'gold',ym:'rainbow',plate:'std',title:''}});
 const nn=v=>Number.isFinite(+v)&&+v>0?Math.floor(+v):0;
 function norm(o){const d=DEF();if(!o||typeof o!=='object')return d;d.t=nn(o.t);d.name=typeof o.name==='string'?o.name.slice(0,12):'';d.pid=typeof o.pid==='string'&&/^[a-z0-9]{16}$/.test(o.pid)?o.pid:'';d.rankBest=nn(o.rankBest);d.tutDone=o.tutDone?1:0;d.kr=o.kr?1:0;d.dr=o.dr?1:0;d.pts=nn(o.pts);d.total=nn(o.total);d.plays=nn(o.plays);d.best=nn(o.best);
   if(o.rec)for(const k in d.rec)d.rec[k]=nn(o.rec[k]);if(o.yaku&&typeof o.yaku==='object')for(const k in o.yaku)if(typeof k==='string'&&k.length<20)d.yaku[k]=nn(o.yaku[k]);
   for(const c in SHOP){const ids=SHOP[c].items.map(i=>i[0]);if(o.own&&Array.isArray(o.own[c]))d.own[c]=[...new Set(['std','green','walnut','gold','rainbow'].filter(x=>ids.includes(x)).concat(o.own[c].filter(x=>ids.includes(x))))];if(o.eq&&d.own[c].includes(o.eq[c]))d.eq[c]=o.eq[c]}
+  if(o.eq&&typeof o.eq.title==='string'&&/^[a-z0-9_]{1,16}$/.test(o.eq.title))d.eq.title=o.eq.title;
   if(!d.kr&&o.own&&Array.isArray(o.own.tile)&&o.own.tile.includes('kuro'))d.pts+=800;d.kr=1;if(!d.dr&&o.own&&Array.isArray(o.own.ym)&&o.own.ym.includes('dragon'))d.pts+=5000;d.dr=1;
   return d}
 function mergeSave(a,b){const n=a.t>=b.t?a:b,o=n===a?b:a,m=norm(JSON.parse(JSON.stringify(n)));m.total=Math.max(a.total,b.total);m.plays=Math.max(a.plays,b.plays);m.best=Math.max(a.best,b.best);m.tutDone=Math.max(a.tutDone,b.tutDone);
@@ -762,7 +806,9 @@ function over(){state='over';soft=false;const inVs=!!(VS&&VS.started===true);con
   SFX.over();$('ovT').textContent='ゲームオーバー';$('ovP').innerHTML='点数 <b style="color:#f2c14e">'+score.toLocaleString()+'</b>'+(nb?'　<b style="color:#ff8a5c">自己ベスト！</b>':'　最高点 '+S.best.toLocaleString())+'<br>獲得 +'+(S.pts-pts0).toLocaleString()+'pt'+(rk>rank0?'<br><b style="color:#f2c14e;font-size:18px">昇段！ '+RANKS[rank0][0]+' → '+RANKS[rk][0]+'</b>':'');if(rk>rank0){confetti(150);SFX.fanfare(3)}metaLine();showRes(rk);$('ovL').hidden=true;$('go').textContent='もう一度';$('go').disabled=false;if(inVs&&!VS.ending){$('ovT').textContent='ゲームオーバー';$('go').textContent='対戦の結果を待っています';$('go').disabled=true}$('ov').hidden=false;ui();
   if(inVs&&VS&&!VS.ending){const myRank=VS.alive.size;const hasX=typeof vsMyX==='function';vsSend({t:'dead',sc:score,x:hasX?vsMyX():null});if(hasX&&VS&&VS.started){$('ovT').textContent=myRank+'位';$('ovP').innerHTML='あなたの順位が確定しました　点数 <b style="color:#f2c14e">'+score.toLocaleString()+'</b><br><small>残りの人の対戦が終わると最終結果が出ます</small>';$('vsExit').hidden=false;vsResLive()}}
   rankSubmit(score).then(n=>{const e=$('resRank');if(e&&n)e.textContent='オンラインランキング '+n+'位'})}
-function showRes(rk){const e=$('res'),nx=RANKS[rk+1],prog=nx?Math.min(1,(S.total-RANKS[rk][1])/(nx[1]-RANKS[rk][1])):1;
+let titSeen=null;function titleCheck(){const now=TITLES.filter(t=>t[3]()).map(t=>t[0]);if(titSeen){const nw=now.filter(x=>!titSeen.includes(x));if(nw.length)setTimeout(()=>pop('称号を獲得！','「'+TITLE_BY[nw[0]][1]+'」'+(nw.length>1?' ほか'+(nw.length-1)+'個':'')+'　≡メニューの「称号」で設定できます'),1200)}titSeen=now}
+try{titleCheck()}catch(e){}
+function showRes(rk){titleCheck();const e=$('res'),nx=RANKS[rk+1],prog=nx?Math.min(1,(S.total-RANKS[rk][1])/(nx[1]-RANKS[rk][1])):1;
   const rows=[['置いた牌',placed+'枚'],['消した牌',gS.tiles+'枚'],['消した面子',gS.ments+'組'],['ツモ回数',clears+'回'],['最大コンボ',gS.maxCombo],['1回の最高得点',gS.maxHit.toLocaleString()+'点'],['役満',gS.ym+'回']];
   const yk=Object.entries(gS.yaku).sort((a,b)=>b[1]-a[1]);
   e.innerHTML='<h3>リザルト</h3><table>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'+(yk.length?'<div class="ykc">'+yk.map(([n,c])=>'<span>'+n+(c>1?' ×'+c:'')+'</span>').join('')+'</div>':'<p>役はつきませんでした</p>')+
@@ -919,7 +965,7 @@ const TABS={
 <h3>おすすめ</h3><p>ツモ中は左下のボタンが<b>おすすめ</b>に変わります。押すと、いちばん点数が高くなる組み合わせを自動で選びます。</p>
 <h3>特殊な形の候補</h3><p>ツモ中、<span style="color:#6fe7ff">八方包囲</span>は水色、<span style="color:#ff8fd0">十字刻</span>はピンク、<span style="color:#d6a8ff">国士無双</span>は紫の枠で光ります。<span style="color:#5ff0c8">三色階段</span>になる順子は緑の点線で囲まれ、選ぶと緑色になります。</p>
 <h3>ドラの光</h3><p>ドラと同じ牌は盤面・落下中・NEXTで金色に光ります。</p>
-<h3>オンライン対戦</h3><p>スタート画面の「オンライン対戦」で部屋を作り、表示された5文字の部屋コードを友だちに伝えます。2〜4人そろったらホストがスタート。役をつけてツモすると<b>翻数の半分</b>（奇数の端数は次に持ち越し、役満は13翻として計算）の<b>黒牌</b>が、他の誰かの盤面にランダムで降ります。黒牌は面子にならず、隣の牌をツモ（またはカン）で消すと一緒に消えます。最後まで生き残った人の勝ち。相手の画面には、あなたの牌・盤面・木枠のデザインがそのまま表示されます。</p>
+<h3>オンライン対戦</h3><p>スタート画面の「オンライン対戦」で部屋を作り、表示された5文字の部屋コードを友だちに伝えます。2〜16人そろったらホストがスタート。役をつけてツモすると<b>翻数の半分</b>（奇数の端数は次に持ち越し、役満は13翻として計算）の<b>黒牌</b>が、他の誰かの盤面にランダムで降ります。黒牌は面子にならず、隣の牌をツモ（またはカン）で消すと一緒に消えます。最後まで生き残った人の勝ち。相手の画面には、あなたの牌・盤面・木枠のデザインがそのまま表示されます。</p>
 <h3>牌の出方</h3><p>牌山はありません。34種類の牌がそれぞれ同じ確率で、いつまでも出続けます。</p>`,
  '牌と面子':()=>`<h3>牌の種類（34種）</h3>
 <div class="row"><em>萬子 マンズ</em>${[1,2,3,4,5,6,7,8,9].map(n=>img(EX.m(n))).join('')}</div>
@@ -948,11 +994,14 @@ const TABS={
    return '<h3>現在の段位</h3><div class="rk">'+RANKS[i][0]+'</div>'+(nx?'<div class="bar"><i style="width:'+(prog*100)+'%"></i></div><p>次の「'+nx[0]+'」まで あと '+Math.max(0,nx[1]-S.total).toLocaleString()+'点'+(nx[2]&&S.rec.ymTotal<nx[2]?'（累計役満 '+nx[2]+'回も必要）':'')+'</p>':'<p>最高段位に到達！</p>')+
    '<p style="color:#9fb8ab;font-size:13px">段位はこれまでに獲得した点数の合計（累計スコア）で上がります。雀聖・雀神は役満の回数も必要です。</p><table>'+RANKS.map((r,k)=>'<tr class="'+(k===i?'cur':'')+'"><td>'+r[0]+'</td><td>'+r[1].toLocaleString()+'点'+(r[2]?'＋役満'+r[2]+'回':'')+'</td></tr>').join('')+'</table>'},
  'ランキング':()=>{setTimeout(rankTab,0);return'<h3>オンラインランキング</h3><p>読み込み中…</p>'},
- '実績':()=>'<h3>プレイ実績</h3><table>'+REC.map(([k,l])=>{let v=k in S.rec?S.rec[k]:S[k];if(k==='maxHan')v=v>=13?(v>=26?'ダブル役満以上':'役満・13翻'):v+'翻';else v=v.toLocaleString()+(/Score|best|total|maxHit/i.test(k)?'点':k==='maxTiles'?'枚':'回');return'<tr><td>'+l+'</td><td>'+v+'</td></tr>'}).join('')+'<tr><td>役図鑑</td><td>'+Object.keys(S.yaku).length+'種</td></tr></table><p style="color:#9fb8ab;font-size:13px">記録はこのページを閉じても保存されます（Claudeにサインインしていれば別の端末とも共有）。</p>',
+ '実績':()=>'<h3>プレイ実績</h3><table>'+REC.map(([k,l])=>{let v=k in S.rec?S.rec[k]:S[k];if(k==='maxHan')v=v>=13?(v>=26?'ダブル役満以上':'役満・13翻'):v+'翻';else v=v.toLocaleString()+(/Score|best|total|maxHit/i.test(k)?'点':k==='maxTiles'?'枚':/^bet/.test(k)?'pt':'回');return'<tr><td>'+l+'</td><td>'+v+'</td></tr>'}).join('')+'<tr><td>役図鑑</td><td>'+Object.keys(S.yaku).length+'種</td></tr></table><p style="color:#9fb8ab;font-size:13px">記録はこのページを閉じても保存されます（Claudeにサインインしていれば別の端末とも共有）。</p>',
+ '称号':()=>{const got=TITLES.filter(t=>t[3]()).length;return'<div class="myplate">'+plateHTML(S.name||'プレイヤー',S.eq.plate,myTitle())+'</div><p style="text-align:center;color:#9fb8ab;font-size:13px;margin:0">解放 '+got+' / '+TITLES.length+'　名前はオンライン対戦の画面で変えられます</p>'+
+   '<div class="ttl"><div class="tx"><b>称号なし</b><small>名前だけを表示</small></div>'+(myTitle()?'<button data-title="">使う</button>':'<button class="on" disabled>使用中</button>')+'</div>'+
+   TITLES.map(([id,nm,ds,f])=>{const ok=f(),on=myTitle()===id;return'<div class="ttl'+(ok?'':' off')+'"><div class="tx"><b>'+(ok?nm:'？？？')+'</b><small>'+ds+'</small></div>'+(on?'<button class="on" disabled>使用中</button>':ok?'<button data-title="'+id+'">使う</button>':'')+'</div>'}).join('')},
  'ショップ':()=>'<div class="wallet">所持 '+S.pts.toLocaleString()+'pt　<small style="color:#9fb8ab;font-weight:500">（50点ごとに1pt）</small></div>'+Object.entries(SHOP).map(([c,{t,items}])=>'<h3>'+t+'</h3>'+items.map(([id,nm,pr,ds])=>{const own=S.own[c].includes(id),on=S.eq[c]===id;
-   const pv=c==='tile'?[33,13,31,0].map(x=>img(x,id)).join(''):c==='board'?'':c==='frame'?'':'<span style="font-size:12px;color:#9fb8ab">演出</span>';
+   const pv=c==='plate'?plateHTML(S.name||'プレイヤー',id,myTitle()):c==='tile'?[33,13,31,0].map(x=>img(x,id)).join(''):c==='board'?'':c==='frame'?'':'<span style="font-size:12px;color:#9fb8ab">演出</span>';
    const st=c==='board'?'background:radial-gradient('+BTH[id][0]+','+BTH[id][1]+')':c==='frame'?'':'background:#ffffff0a';
-   return'<div class="item"><div class="pv'+(c==='frame'?' frame f-'+id:'')+'" style="'+st+'">'+pv+'</div><div class="tx"><b>'+nm+'</b><small>'+ds+'</small></div>'+
+   return'<div class="item"><div class="pv'+(c==='frame'?' frame f-'+id:'')+(c==='plate'?' pvp':'')+'" style="'+st+'">'+pv+'</div><div class="tx"><b>'+nm+'</b><small>'+ds+'</small></div>'+
    (on?'<button class="on" disabled>使用中</button>':own?'<button class="eq" data-eq="'+c+':'+id+'">使う</button>':'<button data-buy="'+c+':'+id+'"'+(S.pts<pr?' disabled':'')+'>'+pr.toLocaleString()+'pt</button>')+
    (c==='ym'?'<button class="try" data-try="'+id+'">試す</button>':'')+'</div>'}).join('')).join('')
 };
@@ -966,6 +1015,7 @@ $('hb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
   if(b.id==='tutAgain'){closeHelp();tutBegin();return}
   if(b.dataset.buy){const[c,id]=b.dataset.buy.split(':'),it=SHOP[c].items.find(x=>x[0]===id);if(!it||S.pts<it[2]||S.own[c].includes(id))return;S.pts-=it[2];S.own[c].push(id);S.eq[c]=id;save(true);applySkin();initAudio();SFX.charge();vib(20);const y=$('hb').scrollTop;renderHelp();$('hb').scrollTop=y}
   else if(b.dataset.eq){const[c,id]=b.dataset.eq.split(':');if(!S.own[c].includes(id))return;S.eq[c]=id;save(true);applySkin();const y=$('hb').scrollTop;renderHelp();$('hb').scrollTop=y}
+  else if(b.dataset.title!=null){const id=b.dataset.title;if(id&&!(TITLE_BY[id]&&TITLE_BY[id][3]()))return;S.eq.title=id;save(true);SFX.pick(5);const y=$('hb').scrollTop;renderHelp();$('hb').scrollTop=y}
   else if(b.dataset.try){initAudio();cfC.style.zIndex=40;ymFx(b.dataset.try);setTimeout(()=>cfC.style.zIndex='',3600)}});
 document.fonts&&document.fonts.ready.then(()=>{TC=new Map();for(const k in IMG)delete IMG[k];drawNext();drawRiver()});
 applySkin();metaLine();
@@ -988,7 +1038,7 @@ function fbConnect(base,cid){base=base.replace(/\/$/,'');const P=t=>base+'/'+t.r
       if(ret){fetch(P(t),{method:o==null?'DELETE':'PUT',body:o==null?undefined:JSON.stringify(o)}).catch(()=>{});return true}
       fetch(P(t),{method:'POST',body:JSON.stringify({d:o,t:Date.now()})}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.name)M.mine.push([t,j.name,Date.now()])}).catch(()=>{});return true},
     sub(t){if(M.closed)return;if(/\/room$/.test(t)){fetch(P(t)).then(r=>r.ok?r.json():null).then(d=>{if(d&&M.onmsg)M.onmsg(t,d)}).catch(()=>{});return}
-      const got=(key,d)=>{if(!d||typeof d!=='object'||!('d' in d))return;if(M.isHostSub&&t.endsWith('/h'))M.seen.push([t,key,Date.now()]);if(M.onmsg)try{M.onmsg(t,d.d)}catch(e){console.error(e)}};
+      const got=(key,d)=>{if(!d||typeof d!=='object'||!('d' in d))return;if(M.isHostSub&&(t.endsWith('/h')||t.endsWith('/a')))M.seen.push([t,key,Date.now()]);if(M.onmsg)try{M.onmsg(t,d.d)}catch(e){console.error(e)}};
       // うまく受け取れないとき（iPhone等）は0.6秒ごとに取りに行く方式に切り替え
       const poll=async()=>{if(M.closed)return;M.polling=1;const q=u=>fetch(P(t)+'?orderBy=%22%24key%22'+u).then(r=>{if(!r.ok)throw 0;return r.json()});let last=null,fails=0;
         while(!M.closed){try{if(last===null){const j=await q('&limitToLast=1')||{};last=Object.keys(j).sort().pop()||''}
@@ -1030,14 +1080,18 @@ const CODE_A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 let VS=null;
 const CID=[...Array(12)].map(()=>rnd(36).toString(36)).join('');let vsBusy=false;
 const newId=()=>'p'+[...Array(10)].map(()=>rnd(36).toString(36)).join('');
-function myInfo(){return{nm:(S.name||'プレイヤー').slice(0,12),cid:CID,sk:{tile:S.eq.tile,board:S.eq.board,frame:S.eq.frame}}}
+function myInfo(){return{nm:(S.name||'プレイヤー').slice(0,12),cid:CID,sk:{tile:S.eq.tile,board:S.eq.board,frame:S.eq.frame},pl:S.eq.plate,ti:myTitle()}}
+const vsP=p=>({id:String(p.id).slice(0,24),nm:String(p.nm||'').slice(0,12)||'プレイヤー',sk:p.sk&&typeof p.sk==='object'?{tile:String(p.sk.tile).slice(0,12),board:String(p.sk.board).slice(0,12),frame:String(p.sk.frame).slice(0,12)}:{},pl:String(p.pl||'std').slice(0,12),ti:String(p.ti||'').slice(0,16),cid:p.cid?String(p.cid).slice(0,16):undefined});
+const vsNP=(id,sz)=>{const p=(VS&&VS.pinfo&&VS.pinfo[id])||(VS&&VS.players.find(q=>q.id===id))||{nm:'？'};return plateHTML(p.nm,p.pl,p.ti,sz)};
 function vsLock(on){vsBusy=on;['vsMake','vsJoin'].forEach(i=>{const e=$(i);if(e)e.disabled=on})}
 function vsStatus(t){const e=$('vsSt');if(e)e.textContent=t}
 function vsOpen(){paused=state==='play';$('vsP').hidden=false;$('vsName').value=S.name||'';vsRender()}
 function vsClose(){if(VS&&!VS.started){vsLeave()}$('vsP').hidden=true;if(state==='play')paused=false}
 function vsRender(){const L=$('vsList');if(!L)return;const inRoom=!!(VS&&VS.code);$('vsJoinBox').hidden=inRoom;$('vsRoomBox').hidden=!inRoom;
-  if(inRoom){$('vsCode').textContent=VS.code;L.innerHTML=VS.players.map(p=>'<div class="vsp">'+[33,13,31].map(i=>img(i,p.sk&&TSK[p.sk.tile]?p.sk.tile:'std')).join('')+'<b>'+esc(p.nm)+'</b>'+(p.id===VS.hostId?'<small>ホスト</small>':'')+(p.id===VS.me?'<small>あなた</small>':'')+'</div>').join('');
-    $('vsGo').hidden=!VS.isHost;$('vsGo').disabled=VS.players.length<2;$('vsWait').hidden=VS.isHost;}}
+  if(inRoom){$('vsCode').textContent=VS.code;L.innerHTML='<div class="vsn">'+VS.players.length+' / 16人</div>'+VS.players.map(p=>'<div class="vsp">'+[33,13,31].map(i=>img(i,p.sk&&TSK[p.sk.tile]?p.sk.tile:'std')).join('')+'<span class="vspn">'+plateHTML(p.nm,p.pl,p.ti)+'</span>'+(VS.betOn?'<small class="vbt">'+((VS.bets[p.id]|0).toLocaleString())+'pt</small>':'')+(p.id===VS.hostId?'<small>ホスト</small>':'')+(p.id===VS.me?'<small>あなた</small>':'')+'</div>').join('');
+    $('vsGo').hidden=!VS.isHost;$('vsGo').disabled=VS.players.length<2;$('vsWait').hidden=VS.isHost;
+    const cb=$('vsBetOn');cb.checked=!!VS.betOn;cb.disabled=!VS.isHost||VS.started;$('vsBetIn').hidden=!VS.betOn;$('vsBetMax').textContent='（所持 '+S.pts.toLocaleString()+'pt まで）';const bi=$('vsBetV');if(document.activeElement!==bi)bi.value=VS.myBet|0;
+    $('vsBetNote').textContent=VS.betOn?'1位の人が、ほかの全員から「自分の賭け額」と「相手の賭け額」の少ない方を受け取ります。途中で誰かの通信が途切れたら賭けは無効です。':VS.isHost?'':'賭け麻雀モードはホストが切り替えます';}}
 const netErr='サーバーにつながりませんでした。電波の良い所でもう一度試してください';const netErrW=()=>netErr+(mqWhy?'［'+mqWhy+'］':'');
 async function vsCreate(){if(vsBusy||VS)return;vsLock(true);try{await vsCreate0()}catch(e){vsStatus(netErr)}finally{vsLock(false)}}
 async function vsCreate0(){S.name=($('vsName').value||'').trim().slice(0,12)||'プレイヤー';save();vsStatus('部屋を作っています…');
@@ -1054,19 +1108,20 @@ async function vsJoin0(){S.name=($('vsName').value||'').trim().slice(0,12)||'プ
     if(VS&&VS.me===me&&!VS.inRoom){vsKill();vsStatus('ホストから応答がありません。部屋を作った人の画面が開いたままか確かめてください（iPhoneは裏のタブが止まります）');vsRender()}return}
   mqWhy=why.filter(x=>x!=='ok').join(' ');vsStatus(any?'部屋が見つかりませんでした':netErrW())}
 function vsSetup(M,isHost,code,me,hostId){const R=TP+code;
-  VS={mq:M,R,isHost,code,me,hostId,conns:new Map(),players:isHost?[{id:me,...myInfo()}]:[],started:false,alive:new Set(),carry:0,pend:0,st:{},order:[],sentBd:'',seen:{},gone:{},hold:{},out:[],recon:false,lastEnd:null,inRoom:isHost,beat:0,warn:false};
+  VS={mq:M,R,isHost,code,me,hostId,conns:new Map(),players:isHost?[{id:me,...myInfo()}]:[],started:false,alive:new Set(),carry:0,pend:0,st:{},order:[],sentBd:'',seen:{},gone:{},hold:{},out:[],recon:false,lastEnd:null,inRoom:isHost,beat:0,warn:false,betOn:false,bets:{},myBet:0,pinfo:{}};
   vsWire(M);VS.hb=setInterval(vsBeat,2000);vsRender()}
 function vsWire(M){const v=VS,R=v.R;M.onmsg=(t,d)=>{if(VS!==v||v.mq!==M||!d||typeof d!=='object')return;
+    if(d.t==='st'&&t===R+'/a'){if(d.id&&d.id!==v.me){if(v.isHost)v.seen[d.id]=Date.now();else if(d.id===v.hostId)v.seen[v.hostId]=Date.now();vsStIn(d)}return}
     if(v.isHost){if(t===R+'/h')vsHostIn(d)}
     else if(t===R+'/a'||t===R+'/u/'+v.me){v.seen[v.hostId]=Date.now();if(v.warn){v.warn=false;if(v.started&&state==='play')pop('通信が戻りました','')}if(d.t==='who'){vsSend(v.started?{t:'rejoin'}:{t:'hello',...myInfo()});return}if(d.t==='lobby')v.inRoom=true;vsOnMsg(v.hostId,d)}};
   M.onclose=()=>vsRecon(v,M);
-  if(v.isHost){M.isHostSub=1;M.sub(R+'/h');vsRoomPub()}else{M.sub(R+'/a');M.sub(R+'/u/'+v.me)}}
+  if(v.isHost){M.isHostSub=1;M.sub(R+'/h');M.sub(R+'/a');vsRoomPub()}else{M.sub(R+'/a');M.sub(R+'/u/'+v.me)}}
 function vsRoomPub(){if(VS&&VS.isHost)VS.mq.pub(VS.R+'/room',{host:VS.me,t:Date.now()},true)}
 function vsTo(id,m){if(VS)VS.mq.pub(VS.R+'/u/'+id,m)}
 function vsConn(id){return{open:true,send:m=>vsTo(id,m),close(){}}}
 // ホスト：参加者からのメッセージ
 function vsHostIn(d){const from=String(d.f||'').slice(0,24);if(!from||from===VS.me)return;d={...d};delete d.f;VS.seen[from]=Date.now();
-  if(!VS.conns.has(from)){if(d.t==='hello'||d.t==='rejoin'){const known=VS.players.some(q=>q.id===from);if(!known&&(VS.started||VS.players.length>=4)){vsTo(from,{t:'full'});return}VS.conns.set(from,vsConn(from))}else{if(d.t!=='bye')vsTo(from,{t:'who'});return}}
+  if(!VS.conns.has(from)){if(d.t==='hello'||d.t==='rejoin'){const known=VS.players.some(q=>q.id===from);if(!known&&(VS.started||VS.players.length>=16)){vsTo(from,{t:'full'});return}VS.conns.set(from,vsConn(from))}else{if(d.t!=='bye')vsTo(from,{t:'who'});return}}
   if(VS.gone[from]){clearTimeout(VS.gone[from]);delete VS.gone[from];vsMarkOpp(from,false)}
   vsOnMsg(from,d)}
 // 切れたら同じサーバーにつなぎ直す（最大30秒）
@@ -1083,8 +1138,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&VS&&!VS.r
 function vsMarkOpp(id,on){const e=document.querySelector('.op[data-id="'+CSS.escape(id)+'"]');if(e)e.classList.toggle('lag',on)}
 function vsBroadcast(m){if(VS)VS.mq.pub(VS.R+'/a',m)}
 function vsSend(m){if(!VS)return;if(VS.isHost)return vsOnMsg(VS.me,m);const keep=m.t!=='st'&&m.t!=='png';if(!VS.mq.pub(VS.R+'/h',{...m,f:VS.me})&&keep)VS.out.push(m)}
-function vsLobby(){const m={t:'lobby',players:VS.players,host:VS.me};vsBroadcast(m);vsRender()}
-function vsDrop(id){if(!VS)return;VS.conns.delete(id);if(!VS.started){VS.players=VS.players.filter(p=>p.id!==id);vsLobby();return}if(VS.gone[id])return;vsMarkOpp(id,true);
+function vsLobby(){const m={t:'lobby',players:VS.players,host:VS.me,betOn:VS.betOn?1:0,bets:VS.bets};vsBroadcast(m);vsRender()}
+function vsDrop(id){if(!VS)return;VS.conns.delete(id);if(!VS.started){VS.players=VS.players.filter(p=>p.id!==id);vsLobby();return}VS.clean=false;if(VS.gone[id])return;vsMarkOpp(id,true);
   VS.gone[id]=setTimeout(()=>{if(!VS)return;delete VS.gone[id];if(VS.conns.has(id))return;VS.players=VS.players.filter(p=>p.id!==id);if(VS.started&&VS.alive.has(id))vsOnMsg(id,{t:'dead',sc:(VS.st[id]||{}).sc||0,_drop:1})},25000)}
 function vsKill(bye){const v=VS;clearInterval(v.hb);Object.values(v.gone).forEach(clearTimeout);const M=v.mq;if(bye){try{if(v.isHost){vsBroadcast({t:'bye'});M.pub(v.R+'/room',null,true);if(M.fb)setTimeout(()=>fetch(M.url+'/rooms/'+v.code+'.json',{method:'DELETE'}).catch(()=>{}),1500)}else vsSend({t:'bye'})}catch(_){}setTimeout(()=>M.close(),300)}else{try{if(v.isHost)M.pub(v.R+'/room',null,true)}catch(_){}M.close()}VS=null}
 function vsLost(){if(!VS)return;const was=VS.started;vsKill();app.classList.remove('vs');layout();if(was&&state!=='over'&&state!=='title'){pop('接続が切れました','対戦を終了します');over()}vsStatus('通信が切れました');vsRender();if(state==='over'){$('go').disabled=false;$('go').textContent='もう一度';$('vsExit').hidden=true}}
@@ -1093,71 +1148,83 @@ function vsLeave(){if(!VS)return;vsKill(true);app.classList.remove('vs');$('opp'
 function vsOnMsg(from,d){if(!VS||!d||typeof d!=='object')return;const H=VS.isHost;
   if(H&&from!==VS.me){d={...d,id:from}}
   switch(d.t){
-   case'hello':if(!H)return;{const nm=String(d.nm||'').slice(0,12)||'プレイヤー',sk=d.sk&&typeof d.sk==='object'?{tile:String(d.sk.tile),board:String(d.sk.board),frame:String(d.sk.frame)}:{};const cid=String(d.cid||'').slice(0,16);if(cid)VS.players.filter(p=>p.cid===cid&&p.id!==from).forEach(p=>{const c=VS.conns.get(p.id);VS.conns.delete(p.id);try{c&&c.close()}catch(_){}});
-     VS.players=VS.players.filter(p=>p.id!==from&&!(cid&&p.cid===cid)).concat([{id:from,nm,sk,cid}]);vsLobby()}break;
-   case'bye':if(!H&&d.id)break;if(H){if(from===VS.me)return;VS.conns.delete(from);if(VS.gone[from]){clearTimeout(VS.gone[from]);delete VS.gone[from]}VS.players=VS.players.filter(p=>p.id!==from);if(VS.started&&VS.alive.has(from))vsOnMsg(from,{t:'dead',sc:(VS.st[from]||{}).sc||0,_drop:1});else vsLobby()}else{const was=VS.started;vsLost();vsStatus('ホストが部屋を閉じました');if(!was)vsRender()}break;
-   case'lobby':if(H)return;VS.players=Array.isArray(d.players)?d.players.slice(0,4).map(p=>({id:String(p.id),nm:String(p.nm||'').slice(0,12),sk:p.sk||{}})):[];vsRender();break;
+   case'hello':if(!H)return;{const pp=vsP({...d,id:from}),cid=pp.cid||'';if(cid)VS.players.filter(p=>p.cid===cid&&p.id!==from).forEach(p=>{const c=VS.conns.get(p.id);VS.conns.delete(p.id);try{c&&c.close()}catch(_){}});
+     const old=VS.players.find(p=>p.id===from);VS.players=old?VS.players.map(p=>p.id===from?pp:p):VS.players.filter(p=>!(cid&&p.cid===cid)).concat([pp]);vsLobby()}break;
+   case'bet':if(!H)return;VS.bets[from]=Math.max(0,Math.min(1e9,Math.floor(+d.v||0)));vsLobby();break;
+   case'bye':if(!H&&d.id)break;if(H){if(from===VS.me)return;VS.conns.delete(from);if(VS.gone[from]){clearTimeout(VS.gone[from]);delete VS.gone[from]}VS.players=VS.players.filter(p=>p.id!==from);if(VS.started){VS.clean=false;if(VS.alive.has(from))vsOnMsg(from,{t:'dead',sc:(VS.st[from]||{}).sc||0,_drop:1})}else vsLobby()}else{const was=VS.started;vsLost();vsStatus('ホストが部屋を閉じました');if(!was)vsRender()}break;
+   case'lobby':if(H)return;VS.players=Array.isArray(d.players)?d.players.slice(0,16).map(vsP):[];VS.betOn=!!d.betOn;VS.bets=d.bets&&typeof d.bets==='object'?d.bets:{};vsRender();break;
    case'full':if(VS.started){vsLost();break}vsStatus('この部屋は満員か、すでに始まっています');vsLeave();break;
    case'png':break;
-   case'rejoin':if(!H)return;{const c=VS.conns.get(from);if(!c||!c.open)return;try{c.send({t:'resume',started:VS.started,players:VS.players,alive:[...VS.alive],order:VS.order,end:VS.started?null:VS.lastEnd});(VS.hold[from]||[]).forEach(m=>c.send(m));delete VS.hold[from]}catch(_){}}break;
-   case'resume':if(H)return;if(d.started&&!VS.started&&Array.isArray(d.players)){vsBegin(d.players.slice(0,4).map(p=>({id:String(p.id),nm:String(p.nm||'').slice(0,12),sk:p.sk||{}})));break}if(d.started){VS.alive=new Set((d.alive||[]).map(String));VS.order=(d.order||[]).map(String);VS.players.forEach(p=>{if(!VS.alive.has(p.id)){VS.st[p.id]=VS.st[p.id]||{bd:'',sc:0};VS.st[p.id].dead=1}});drawOpp()}else if(VS.started&&Array.isArray(d.end))vsEnd(d.end.map(String));break;
-   case'start':if(H&&from!==VS.me)return;if(H)vsBroadcast(d);vsBegin(d.players);break;
+   case'rejoin':if(!H)return;{const c=VS.conns.get(from);if(!c||!c.open)return;try{if(VS.started)VS.clean=false;c.send({t:'resume',started:VS.started,players:VS.players,alive:[...VS.alive],order:VS.order,end:VS.started?null:VS.lastEnd,endBet:VS.started?null:VS.lastBet,bet:VS.betGame});(VS.hold[from]||[]).forEach(m=>c.send(m));delete VS.hold[from]}catch(_){}}break;
+   case'resume':if(H)return;if(d.started&&!VS.started&&Array.isArray(d.players)){vsBegin(d.players.slice(0,16).map(vsP),d.bet);break}if(d.started){VS.alive=new Set((d.alive||[]).map(String));VS.order=(d.order||[]).map(String);VS.players.forEach(p=>{if(!VS.alive.has(p.id)){VS.st[p.id]=VS.st[p.id]||{bd:'',sc:0};VS.st[p.id].dead=1}});drawOpp()}else if(VS.started&&Array.isArray(d.end))vsEnd(d.end.map(String),d.endBet);break;
+   case'start':if(H&&from!==VS.me)return;if(H)vsBroadcast(d);vsBegin(H?d.players:(Array.isArray(d.players)?d.players.slice(0,16).map(vsP):[]),d.bet);break;
    case'st':if(H)vsBroadcast({...d,id:from});{const id=H?from:d.id;if(id===VS.me&&!H)return;VS.st[id]=Object.assign(VS.st[id]||{},{bd:String(d.bd||'').slice(0,80),sc:+d.sc||0,c:d.c});drawOpp();vsResLive()}break;
    case'atk':{const to=String(d.to),n=Math.min(40,Math.max(0,d.n|0));if(H&&to!==VS.me){const c=VS.conns.get(to),m={t:'atk',to,n,fromNm:(VS.players.find(p=>p.id===from)||{}).nm};let sent=false;if(c&&c.open&&!VS.gone[to])try{c.send(m);sent=true}catch(_){}if(!sent)(VS.hold[to]=VS.hold[to]||[]).push(m)}
      if(to===VS.me&&n){VS.pend+=n;VS.recv+=n;const nm=d.fromNm||(VS.players.find(p=>p.id===from)||{}).nm||'相手';floatTxt(COLS*CW/2,ROWS*CH*.15,esc(nm).slice(0,12)+'から黒牌 ×'+n,'#ff8a8a',18);SFX.thunder&&SFX.thunder();shake=Math.max(shake,8);ui()}}break;
    case'dead':{const id=H?from:d.id;if(H)vsBroadcast({t:'dead',id,sc:d.sc,x:d.x});
      if(VS.alive.has(id)){VS.alive.delete(id);VS.order.unshift(id)}const e0=VS.st[id]=VS.st[id]||{bd:''};e0.dead=1;if(d.sc!=null)e0.sc=+d.sc||0;if(d.x)e0.x=vsX(d.x);drawOpp();vsResLive();
-     if(H&&VS.started&&VS.alive.size<=1){const rest=[...VS.alive];const order=[...rest,...VS.order];VS.lastEnd=order;vsBroadcast({t:'end',order});vsEnd(order)}}break;
+     if(H&&VS.started&&VS.alive.size<=1){const rest=[...VS.alive];const order=[...rest,...VS.order];VS.lastEnd=order;const eb=vsSettle(order);VS.lastBet=eb;vsBroadcast({t:'end',order,bet:eb});vsEnd(order,eb)}}break;
    case'fin':{const id=H?from:d.id;if(H)vsBroadcast({t:'fin',id,sc:d.sc,x:d.x});if(id===VS.me)break;const e1=VS.st[id]=VS.st[id]||{bd:''};e1.sc=+d.sc||0;if(d.x)e1.x=vsX(d.x);if(!VS.started)vsResTable(VS.lastOrder||[],true)}break;
-   case'end':if(H)return;vsEnd(Array.isArray(d.order)?d.order.map(String):[]);break;
+   case'end':if(H)return;vsEnd(Array.isArray(d.order)?d.order.map(String):[],d.bet);break;
   }}
-function vsStartGame(){if(!VS||!VS.isHost||VS.started)return;Object.values(VS.gone).forEach(clearTimeout);VS.gone={};VS.players=VS.players.filter(p=>p.id===VS.me||(VS.conns.get(p.id)&&VS.conns.get(p.id).open));if(VS.players.length<2){vsLobby();pop('相手がいません','参加者がそろってから始めてください');return}VS.started=true;vsLobby();vsOnMsg(VS.me,{t:'start',players:VS.players})}
-function vsBegin(players){VS.started=true;VS.players=players;VS.alive=new Set(players.map(p=>p.id));VS.order=[];VS.carry=0;VS.pend=0;VS.st={};VS.sentBd='';VS.hold={};VS.lastEnd=null;VS.lastOrder=null;VS.sent=0;VS.recv=0;VS.names={};players.forEach(p=>VS.names[p.id]=p.nm);if(!$('help').hidden)closeHelp();VS.out=VS.out.filter(m=>m.t==='hello');$('vsP').hidden=true;
-  app.classList.add('vs');buildOpp();layout();let n=3;const tick=()=>{if(!VS)return;if(n>0){pop(String(n),'対戦開始まで');SFX.pick(n);n--;setTimeout(tick,800)}else{start();pop('対戦開始！','相手より長く生き残ろう');}};
+function vsStartGame(){if(!VS||!VS.isHost||VS.started)return;Object.values(VS.gone).forEach(clearTimeout);VS.gone={};VS.players=VS.players.filter(p=>p.id===VS.me||(VS.conns.get(p.id)&&VS.conns.get(p.id).open));if(VS.players.length<2){vsLobby();pop('相手がいません','参加者がそろってから始めてください');return}VS.started=true;vsLobby();const bet=VS.betOn?{on:1,b:Object.fromEntries(VS.players.map(p=>[p.id,Math.max(0,VS.bets[p.id]|0)]))}:null;vsOnMsg(VS.me,{t:'start',players:VS.players,bet})}
+function vsBegin(players,bet){VS.started=true;VS.players=players;VS.betGame=bet&&bet.on?{on:1,b:bet.b||{}}:null;VS.clean=true;VS.betDone=false;VS.pinfo={};players.forEach(p=>VS.pinfo[p.id]=p);VS.alive=new Set(players.map(p=>p.id));VS.order=[];VS.carry=0;VS.pend=0;VS.st={};VS.sentBd='';VS.hold={};VS.lastEnd=null;VS.lastOrder=null;VS.sent=0;VS.recv=0;VS.names={};players.forEach(p=>VS.names[p.id]=p.nm);if(!$('help').hidden)closeHelp();VS.out=VS.out.filter(m=>m.t==='hello');$('vsP').hidden=true;
+  app.classList.add('vs');buildOpp();layout();let n=3;const tick=()=>{if(!VS)return;if(n>0){pop(String(n),'対戦開始まで');SFX.pick(n);n--;setTimeout(tick,800)}else{start();pop('対戦開始！',VS.betGame?'賭け麻雀：'+(VS.betGame.b[VS.me]|0).toLocaleString()+'pt を賭けています':'相手より長く生き残ろう');}};
   state='title';$('ov').hidden=true;grid=[...Array(ROWS)].map(()=>Array(COLS).fill(null));tick()}
-function vsEnd(order){if(!VS)return;VS.started=false;const rank=order.indexOf(VS.me)+1,win=rank===1;
+function vsSettle(order){const g=VS.betGame;if(!g)return null;if(!VS.clean)return{on:1,clean:0};const w=order[0],wb=g.b[w]|0,d={};order.forEach(id=>d[id]=0);order.slice(1).forEach(id=>{const pay=Math.min(g.b[id]|0,wb);d[id]-=pay;d[w]+=pay});return{on:1,clean:1,d}}
+function vsEnd(order,bet){if(!VS)return;VS.started=false;const rank=order.indexOf(VS.me)+1,win=rank===1;
   if(state!=='over'){VS.ending=true;over();VS.ending=false}
   const nm=id=>esc((VS.players.find(p=>p.id===id)||{}).nm||'？');
   $('ovT').textContent=win?'勝利！':rank+'位';$('ovP').innerHTML='対戦終了　あなたは <b style="color:#f2c14e">'+rank+'位</b>（'+order.length+'人中）　点数 <b style="color:#f2c14e">'+score.toLocaleString()+'</b>';if(win){confetti(220);SFX.fanfare(4);vsSend({t:'fin',sc:score,x:vsMyX()})}
-  VS.lastOrder=order;vsResTable(order,true);
+  VS.lastOrder=order;VS.lastBetRes=bet||null;if(!VS.betDone){VS.betDone=true;S.rec.vsPlay=(S.rec.vsPlay||0)+1;if(win)S.rec.vsWin=(S.rec.vsWin||0)+1;
+    if(bet&&bet.on){if(bet.clean&&bet.d){const my=Math.round(+bet.d[VS.me]||0);if(my>0){S.pts+=my;S.rec.betWon=(S.rec.betWon||0)+my}else if(my<0){const l=Math.min(S.pts,-my);S.pts-=l;S.rec.betLost=(S.rec.betLost||0)+l}$('ovP').innerHTML+='<br>賭け麻雀 <b style="color:'+(my>=0?'#7bff9c':'#ff8a8a')+'">'+(my>0?'+':'')+my.toLocaleString()+'pt</b>（所持 '+S.pts.toLocaleString()+'pt）'}
+      else $('ovP').innerHTML+='<br><small>途中で通信が途切れたため、賭けは無効になりました</small>'}save(true);titleCheck();
+    if(VS.betOn&&!VS.isHost){const v=Math.min(VS.myBet|0,S.pts);VS.myBet=v;vsSend({t:'bet',v})}else if(VS.isHost){VS.bets[VS.me]=Math.min(VS.bets[VS.me]|0,S.pts);VS.myBet=VS.bets[VS.me]}}
+  vsResTable(order,true);
   $('go').textContent=VS.isHost?'同じメンバーでもう一度':'ホストの再戦を待つ';$('go').disabled=!VS.isHost;$('vsExit').hidden=false}
 function vsMyX(){return{s:VS?VS.sent:0,r:VS?VS.recv:0,y:gS.ym||0,h:gS.maxHit||0,t:gS.tiles||0}}
 function vsX(x){const n=v=>Math.max(0,Math.min(1e9,+v||0))|0;return{s:n(x.s),r:n(x.r),y:n(x.y),h:n(x.h),t:n(x.t)}}
 function vsResLive(){if(!VS||!VS.started||state!=='over')return;vsResTable([...VS.alive,...VS.order],false)}
-function vsResTable(order,fin){if(!VS)return;const nm=id=>esc((VS.names&&VS.names[id])||(VS.players.find(p=>p.id===id)||{}).nm||'？');const nA=fin?0:VS.alive.size;
+function vsResTable(order,fin){if(!VS)return;const nm=id=>vsNP(id,'s');const nA=fin?0:VS.alive.size,br=fin&&VS.lastBetRes&&VS.lastBetRes.clean?VS.lastBetRes.d:null,bg=VS.betGame;
   const rows=order.map((id,i)=>{const me=id===VS.me,st=VS.st[id]||{},x=me?vsMyX():st.x,sc=me?score:(st.sc||0),live=!fin&&VS.alive.has(id);
-    return'<tr class="'+(me?'me':'')+'"><td class="rk">'+(live?'<small>対戦中</small>':(i+1)+'位')+'</td><td class="nm">'+nm(id)+(me?' <small>(あなた)</small>':'')+'</td><td>'+sc.toLocaleString()+'点</td><td>'+(x?x.s+' / '+x.r:'–')+'</td><td>'+(x?x.y:'–')+'</td></tr>'}).join('');
-  $('vsRes').innerHTML='<h3>'+(fin?'対戦結果':'途中経過')+'</h3><table class="vrt"><tr><th></th><th>名前</th><th>点数</th><th>黒牌<br>送/受</th><th>役満</th></tr>'+rows+'</table>'+(fin?'':'<p class="vrn">あと'+nA+'人が対戦中です</p>');$('vsRes').hidden=false}
+    return'<tr class="'+(me?'me':'')+'"><td class="rk">'+(live?'<small>対戦中</small>':(i+1)+'位')+'</td><td class="nm">'+nm(id)+(me?' <small>(あなた)</small>':'')+'</td><td>'+sc.toLocaleString()+'点</td><td>'+(x?x.s+' / '+x.r:'–')+'</td><td>'+(x?x.y:'–')+'</td>'+(bg?'<td>'+(br?((br[id]>0?'+':'')+(br[id]|0).toLocaleString()):(bg.b[id]|0).toLocaleString())+'</td>':'')+'</tr>'}).join('');
+  $('vsRes').innerHTML='<h3>'+(fin?'対戦結果':'途中経過')+'</h3><table class="vrt"><tr><th></th><th>名前</th><th>点数</th><th>黒牌<br>送/受</th><th>役満</th>'+(bg?'<th>'+(br?'賭け<br>精算':'賭け<br>pt')+'</th>':'')+'</tr>'+rows+'</table>'+(fin?'':'<p class="vrn">あと'+nA+'人が対戦中です</p>');$('vsRes').hidden=false}
 // 盤面の送信
 let vsT=0;function vsTick(){if(!VS||!VS.started||state==='title'||!grid)return;const bd=grid.map(r=>r.map(t=>t?String.fromCharCode(48+t.id):'.').join('')).join('');const c=cur?[cur.x,cur.y,cur.id]:null,key=bd+JSON.stringify(c)+score;
-  if(key===VS.sentBd||performance.now()-vsT<(VS.mq.fb?330:250))return;VS.sentBd=key;vsT=performance.now();vsSend({t:'st',bd,sc:score,c})}
+  const iv=(VS.mq.fb?330:250)*(VS.players.length>8?2.5:VS.players.length>4?1.6:1);if(key===VS.sentBd||performance.now()-vsT<iv)return;VS.sentBd=key;vsT=performance.now();const m={t:'st',id:VS.me,bd,sc:score,c};VS.mq.pub(VS.R+'/a',m);vsStIn(m)}
+function vsStIn(d){if(!VS)return;const id=String(d.id||'');if(!id)return;VS.st[id]=Object.assign(VS.st[id]||{},{bd:String(d.bd||'').slice(0,80),sc:+d.sc||0,c:d.c});if(id!==VS.me){drawOpp()}vsResLive()}
 function vsAttack(J){if(!VS||!VS.started)return;const han=J.ym?J.ym*13:J.han;VS.carry+=han;const n=Math.floor(VS.carry/2);VS.carry%=2;if(!n)return;
   const tg=[...VS.alive].filter(id=>id!==VS.me);if(!tg.length)return;const cnt={};for(let i=0;i<n;i++){const t=tg[rnd(tg.length)];cnt[t]=(cnt[t]||0)+1}
   VS.sent+=n;Object.entries(cnt).forEach(([to,k])=>vsSend({t:'atk',to,n:k}));setTimeout(()=>floatTxt(COLS*CW/2,ROWS*CH*.82,'黒牌 ×'+n+' 送信！','#ff9a9a',20),400)}
 function vsDropBlack(){if(!VS||!VS.pend)return true;let n=Math.min(8,VS.pend);VS.pend-=n;const cols=[...Array(COLS).keys()].sort(()=>Math.random()-.5);let k=0;
   while(n>0){const open=cols.filter(c=>!grid[0][c]);if(!open.length)return false;const c=open[k++%open.length];let r=ROWS-1;while(r>=0&&grid[r][c])r--;if(r<0)continue;grid[r][c]={id:34,vr:-1-Math.random()*1.5,r};n--}
   SFX.hard();shake=Math.max(shake,10);refresh();return true}
-function buildOpp(){const o=$('opp');o.innerHTML='';VS.players.filter(p=>p.id!==VS.me).forEach(p=>{const d=document.createElement('div');d.className='op';d.dataset.id=p.id;d.innerHTML='<div class="frame f-'+esc(p.sk&&p.sk.frame||'walnut')+'"><canvas></canvas></div><div class="on"><b></b><span>0</span></div>';d.querySelector('b').textContent=p.nm;o.appendChild(d)})}
-function drawOpp(){if(!VS)return;document.querySelectorAll('#opp .op').forEach(d=>{const id=d.dataset.id,p=VS.players.find(q=>q.id===id)||{},st=VS.st[id]||{},cv=d.querySelector('canvas'),sk=p.sk||{};
-  const w=Math.floor(d.clientWidth-8),cw=Math.max(5,Math.floor(w/COLS)),ch=Math.round(cw*RATIO);if(cv.width!==cw*COLS*DPR){cv.width=cw*COLS*DPR;cv.height=ch*ROWS*DPR;cv.style.width=cw*COLS+'px';cv.style.height=ch*ROWS+'px'}
+function buildOpp(){const o=$('opp');o.innerHTML='';const n=Math.min(3,VS.players.length-1);for(let i=0;i<n;i++){const d=document.createElement('div');d.className='op';d.dataset.id='';d.innerHTML='<div class="frame"><canvas></canvas></div><div class="on"><span class="onm"></span><span class="osc">0</span></div>';o.appendChild(d)}
+  if(VS.players.length>4){const r=document.createElement('div');r.className='opn';r.id='opN';o.appendChild(r)}}
+function oppTop(){const others=VS.players.filter(p=>p.id!==VS.me).map(p=>p.id);const sc=id=>(VS.st[id]||{}).sc||0,dd=id=>(VS.st[id]||{}).dead?1:0;return others.sort((a,b)=>dd(a)-dd(b)||sc(b)-sc(a)).slice(0,3)}
+function drawOpp(){if(!VS)return;const top=oppTop();document.querySelectorAll('#opp .op').forEach((d,k)=>{const nid=top[k]||'';if(d.dataset.id!==nid){d.dataset.id=nid;const p0=VS.players.find(q=>q.id===nid)||{};d.querySelector('.frame').className='frame f-'+escH(p0.sk&&p0.sk.frame||'walnut');d.querySelector('.onm').innerHTML=nid?vsNP(nid,'s'):'';d.classList.toggle('lag',!!VS.gone[nid])}const id=nid,p=VS.players.find(q=>q.id===id)||{},st=VS.st[id]||{},cv=d.querySelector('canvas'),sk=p.sk||{};
+  const o=$('opp'),n=o.querySelectorAll('.op').length||1,hA=(o.clientHeight-(o.querySelector('.opn')?18:0)-6*n)/n-30;const w=Math.floor(d.clientWidth-8),cw=Math.max(5,Math.min(Math.floor(w/COLS),Math.floor(hA/(ROWS*RATIO)))),ch=Math.round(cw*RATIO);if(cv.width!==cw*COLS*DPR){cv.width=cw*COLS*DPR;cv.height=ch*ROWS*DPR;cv.style.width=cw*COLS+'px';cv.style.height=ch*ROWS+'px'}
   const g=cv.getContext('2d');g.setTransform(DPR,0,0,DPR,0,0);const BT=BTH[sk.board]||BTH.green,gr=g.createRadialGradient(cw*4,ch*3,4,cw*4,ch*5,ch*8);gr.addColorStop(0,BT[0]);gr.addColorStop(1,BT[1]);g.fillStyle=gr;g.fillRect(0,0,cw*COLS,ch*ROWS);
   const tk=TSK[sk.tile]?sk.tile:'std',bd=st.bd||'';for(let i=0;i<Math.min(80,bd.length);i++){const ch2=bd.charCodeAt(i)-48;if(ch2>=0&&ch2<=34)tile(g,(i%COLS)*cw,Math.floor(i/COLS)*ch,cw,ch,ch2,null,tk)}
   if(Array.isArray(st.c)&&st.c.length===3){const[x,y,i]=st.c.map(v=>v|0);if(i>=0&&i<34)tile(g,x*cw,y*ch,cw,ch,i,.85,tk)}
   if(st.dead){g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,0,cw*COLS,ch*ROWS);g.fillStyle='#ff8a8a';g.font='900 '+cw*1.6+'px "Zen Maru Gothic"';g.textAlign='center';g.fillText('終了',cw*4,ch*5)}
-  d.querySelector('span').textContent=(st.sc||0).toLocaleString();d.classList.toggle('dead',!!st.dead)})}
+  d.querySelector('.osc').textContent=(st.sc||0).toLocaleString();d.classList.toggle('dead',!!st.dead)});const on=$('opN');if(on){const al=VS.players.filter(p=>p.id!==VS.me&&!(VS.st[p.id]||{}).dead).length;on.textContent='生存 '+(al+(state==='over'?0:1))+' / '+VS.players.length+'人'}}
 // ---- オンラインランキング（Firebase Realtime Database の REST API）----
 const RANK_URL=(document.querySelector('meta[name="rakupai-ranking"]')||{}).content||'';
 function rankOn(){return /^https:\/\/[a-z0-9.-]+\.(firebaseio\.com|firebasedatabase\.app)\/?$/.test(RANK_URL)}
 async function rankSubmit(sc){if(!rankOn()||sc<=0||tutOn)return null;if(!S.pid){S.pid=[...Array(16)].map(()=>'abcdefghijklmnopqrstuvwxyz0123456789'[rnd(36)]).join('');save()}
-  try{if(sc>(S.rankBest||0)){const body={nm:(S.name||'名無し').slice(0,12),sc,rk:RANKS[rankIdx()][0],t:Date.now()};const r=await fetch(RANK_URL.replace(/\/$/,'')+'/rank/'+S.pid+'.json',{method:'PUT',body:JSON.stringify(body)});if(r.ok){S.rankBest=sc;save()}}
+  try{if(sc>(S.rankBest||0)){const body={nm:(S.name||'名無し').slice(0,12),sc,rk:RANKS[rankIdx()][0],pl:S.eq.plate,ti:myTitle(),t:Date.now()};const r=await fetch(RANK_URL.replace(/\/$/,'')+'/rank/'+S.pid+'.json',{method:'PUT',body:JSON.stringify(body)});if(r.ok){S.rankBest=sc;save()}}
+    else if(S.rankBest>0)await fetch(RANK_URL.replace(/\/$/,'')+'/rank/'+S.pid+'.json',{method:'PATCH',body:JSON.stringify({nm:(S.name||'名無し').slice(0,12),rk:RANKS[rankIdx()][0],pl:S.eq.plate,ti:myTitle()})});
     const list=await rankFetch();const i=list.findIndex(x=>x.id===S.pid);return i>=0?i+1:null}catch(e){return null}}
 async function rankFetch(){const r=await fetch(RANK_URL.replace(/\/$/,'')+'/rank.json?orderBy=%22sc%22&limitToLast=100');if(!r.ok)throw new Error('http '+r.status);const d=await r.json()||{};
-  return Object.entries(d).map(([id,v])=>({id,nm:String(v&&v.nm||'名無し').slice(0,12),sc:+(v&&v.sc)||0,rk:String(v&&v.rk||'').slice(0,4)})).sort((a,b)=>b.sc-a.sc)}
+  return Object.entries(d).map(([id,v])=>({id,nm:String(v&&v.nm||'名無し').slice(0,12),sc:+(v&&v.sc)||0,rk:String(v&&v.rk||'').slice(0,4),pl:String(v&&v.pl||'std').slice(0,12),ti:String(v&&v.ti||'').slice(0,16)})).sort((a,b)=>b.sc-a.sc)}
 async function rankTab(){const hb=$('hb');if(!rankOn()){hb.innerHTML='<h3>オンラインランキング</h3><p>ランキングの保存先がまだ設定されていません。</p><p style="color:#9fb8ab;font-size:13px">設定すると、全プレイヤーの最高スコア上位100人がここに表示されます。</p>';return}
   hb.innerHTML='<h3>オンラインランキング</h3><p>読み込み中…</p>';try{const L=await rankFetch();if(curTab!=='ランキング')return;
-    hb.innerHTML='<h3>オンラインランキング</h3><p style="color:#9fb8ab;font-size:13px">名前：<b id="rkNm"></b>（オンライン対戦の画面で変えられます）</p><table>'+(L.length?L.map((x,i)=>'<tr class="'+(x.id===S.pid?'cur':'')+'"><td>'+(i+1)+'位　'+esc(x.nm)+' <small style="color:#9fb8ab">'+esc(x.rk)+'</small></td><td>'+x.sc.toLocaleString()+'点</td></tr>').join(''):'<tr><td>まだ記録がありません</td><td></td></tr>')+'</table>';$('rkNm').textContent=S.name||'名無し'}
+    hb.innerHTML='<h3>オンラインランキング</h3><p style="color:#9fb8ab;font-size:13px">名前：<b id="rkNm"></b>（オンライン対戦の画面で変えられます）</p><table>'+(L.length?L.map((x,i)=>'<tr class="'+(x.id===S.pid?'cur':'')+'"><td><span class="rkr"><b class="rkn">'+(i+1)+'</b>'+plateHTML(x.nm,x.pl,x.ti)+' <small style="color:#9fb8ab">'+esc(x.rk)+'</small></span></td><td>'+x.sc.toLocaleString()+'点</td></tr>').join(''):'<tr><td>まだ記録がありません</td><td></td></tr>')+'</table>';$('rkNm').textContent=S.name||'名無し'}
   catch(e){hb.innerHTML='<h3>オンラインランキング</h3><p>読み込めませんでした。通信状況を確認してください。</p>'}}
 $('vsB').onclick=()=>{initAudio();vsOpen()};$('vsClose').onclick=vsClose;$('vsMake').onclick=vsCreate;$('vsJoin').onclick=vsJoin;$('vsGo').onclick=vsStartGame;$('vsLeaveB').onclick=()=>{vsLeave();vsStatus('部屋を出ました')};
+$('vsBetOn').onchange=e=>{if(!VS||!VS.isHost||VS.started){vsRender();return}VS.betOn=e.target.checked;vsLobby()};
+$('vsBetV').onchange=e=>{if(!VS)return;const v=Math.max(0,Math.min(S.pts,Math.floor(+e.target.value||0)));VS.myBet=v;e.target.value=v;if(VS.isHost){VS.bets[VS.me]=v;vsLobby()}else vsSend({t:'bet',v})};
 $('vsExit').onclick=()=>{vsLeave();$('vsRes').hidden=true;$('vsExit').hidden=true;goTitle()};
 setInterval(()=>{vsTick()},120);
 
@@ -1183,7 +1250,7 @@ const TUT=[
  {hi:'hlp',t:()=>'<b>≡（メニュー）</b>ボタン：遊び方・牌と面子・点数表・<b>役一覧</b>・<b>役図鑑</b>（一度成立させた役が登録される）・<b>段位</b>・<b>実績</b>・<b>ショップ</b>・ランキングが見られます。開いている間はゲームが止まります。'},
  {hi:['home','mut','rs'],t:()=>'左上の<b>◀ トップ</b>でスタート画面に戻れます。<b>音</b>ボタンで効果音のオン・オフ。<b>リスタート</b>は最初からやり直し。トップとリスタートは、押し間違い防止のため2回続けて押します。'},
  {t:()=>'点数をためると<b>段位</b>が上がり（5級→…→十段→雀聖→雀神）、50点ごとに1pt手に入ります。ptは<b>ショップ</b>で牌・盤面・木枠・ツモ演出・役満演出のデザインに使えます。'},
- {t:()=>'スタート画面の<b>オンライン対戦</b>では、部屋コードで2〜4人と対戦できます。役をつけてツモすると、相手の盤面に<b>黒牌</b>（面子にならない邪魔な牌）が降ります。黒牌は隣の牌をツモ（またはカン）で消すと一緒に消えます。'},
+ {t:()=>'スタート画面の<b>オンライン対戦</b>では、部屋コードで2〜16人と対戦できます。役をつけてツモすると、相手の盤面に<b>黒牌</b>（面子にならない邪魔な牌）が降ります。黒牌は隣の牌をツモ（またはカン）で消すと一緒に消えます。'},
  {last:1,t:()=>'牌がいちばん上まで積み上がったらゲーム終了。終わるとリザルトが出ます。このチュートリアルは、スタート画面や≡メニューの「遊び方」からいつでも見直せます。それでは、スタート！'}
 ];
 const ovKeep={t:$('ovT').innerHTML,p:$('ovP').innerHTML,g:$('go').textContent};
