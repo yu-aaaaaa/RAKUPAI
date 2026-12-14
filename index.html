@@ -8,6 +8,8 @@
 <meta name="rakupai-ranking" content="https://rakupai-default-rtdb.asia-southeast1.firebasedatabase.app/">
 <!-- ID/パスワードのログイン用（Firebase の「ウェブ API キー」）。空ならログインは準備中の表示 -->
 <meta name="rakupai-apikey" content="AIzaSyCKFP_UR1jdsByTwiGV5pcpR8_psadhE40">
+<!-- Claudeのひとこと（Cloudflare Worker のURL。worker/README.md 参照）。空なら機能は無効 -->
+<meta name="rakupai-claude" content="">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 40%27%3E%3Crect x=%272%27 y=%272%27 width=%2728%27 height=%2736%27 rx=%275%27 fill=%27%23fffdf5%27 stroke=%27%231aa982%27 stroke-width=%273%27/%3E%3Ctext x=%2716%27 y=%2729%27 font-size=%2722%27 text-anchor=%27middle%27 fill=%27%23d83a2a%27 font-weight=%27900%27%3E%E4%B8%AD%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;900&family=Shippori+Mincho+B1:wght@800&display=swap" rel="stylesheet">
@@ -149,6 +151,7 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 .app.idle .status,.app.idle .river,.app.idle .btns{display:none}
 .tsu.hot{background:linear-gradient(#ffcf5a,#e2533a);animation:glow .7s ease-in-out infinite}
 .meta{font-size:13px;color:var(--gold)}
+.ai{margin-top:8px;padding:6px 8px;border-radius:8px;background:#57a6ff14;border:1px solid #57a6ff44;font-size:13px;line-height:1.5}.ai[hidden]{display:none}.ai small{display:block;color:var(--mute);font-size:11px}
 .res{width:100%;max-width:320px;background:#ffffff0a;border:1px solid #f2c14e55;border-radius:12px;padding:8px 12px;text-align:left;font-size:13px}.res[hidden]{display:none}
 .res h3{margin:0 0 4px;font:800 18px "Shippori Mincho B1",serif;color:var(--gold);text-align:center}.res table{width:100%;border-collapse:collapse}.res td{padding:2px 0;border-bottom:1px solid #ffffff10}.res td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .res .ykc{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.res .ykc span{padding:2px 8px;border-radius:10px;background:#f2c14e22;color:#ffe9b0;font-size:12px}.res p{margin:6px 0;color:var(--mute)}
@@ -807,14 +810,15 @@ function start(){grid=[...Array(ROWS)].map(()=>Array(COLS).fill(null));queue=[];
 function over(){state='over';soft=false;const inVs=!!(VS&&VS.started===true);const nb=score>S.best;S.best=Math.max(S.best,score);save(true);const rk=rankIdx();
   SFX.over();$('ovT').textContent='ゲームオーバー';$('ovP').innerHTML='点数 <b style="color:#f2c14e">'+score.toLocaleString()+'</b>'+(nb?'　<b style="color:#ff8a5c">自己ベスト！</b>':'　最高点 '+S.best.toLocaleString())+'<br>獲得 +'+(S.pts-pts0).toLocaleString()+'pt'+(rk>rank0?'<br><b style="color:#f2c14e;font-size:18px">昇段！ '+RANKS[rank0][0]+' → '+RANKS[rk][0]+'</b>':'');if(rk>rank0){confetti(150);SFX.fanfare(3)}metaLine();showRes(rk);$('ovL').hidden=true;$('go').textContent='もう一度';$('go').disabled=false;if(inVs&&!VS.ending){$('ovT').textContent='ゲームオーバー';$('go').textContent='対戦の結果を待っています';$('go').disabled=true}$('ov').hidden=false;ui();
   if(inVs&&VS&&!VS.ending){const myRank=VS.alive.size;const hasX=typeof vsMyX==='function';vsSend({t:'dead',sc:score,x:hasX?vsMyX():null});if(hasX&&VS&&VS.started){$('ovT').textContent=myRank+'位';$('ovP').innerHTML='あなたの順位が確定しました　点数 <b style="color:#f2c14e">'+score.toLocaleString()+'</b><br><small>残りの人の対戦が終わると最終結果が出ます</small>';$('vsExit').hidden=false;vsResLive()}}
-  rankSubmit(score).then(n=>{const e=$('resRank');if(e&&n)e.textContent='オンラインランキング '+n+'位'})}
+  rankSubmit(score).then(n=>{const e=$('resRank');if(e&&n)e.textContent='オンラインランキング '+n+'位'});
+  if(!tutOn&&typeof aiComment==='function')aiComment(nb,rk)}
 let titSeen=null;function titleCheck(){const now=TITLES.filter(t=>t[3]()).map(t=>t[0]);if(titSeen){const nw=now.filter(x=>!titSeen.includes(x));if(nw.length)setTimeout(()=>pop('称号を獲得！','「'+TITLE_BY[nw[0]][1]+'」'+(nw.length>1?' ほか'+(nw.length-1)+'個':'')+'　≡メニューの「称号」で設定できます'),1200)}titSeen=now}
 try{titleCheck()}catch(e){}
 function showRes(rk){titleCheck();const e=$('res'),nx=RANKS[rk+1],prog=nx?Math.min(1,(S.total-RANKS[rk][1])/(nx[1]-RANKS[rk][1])):1;
   const rows=[['置いた牌',placed+'枚'],['消した牌',gS.tiles+'枚'],['消した面子',gS.ments+'組'],['ツモ回数',clears+'回'],['最大コンボ',gS.maxCombo],['1回の最高得点',gS.maxHit.toLocaleString()+'点'],['役満',gS.ym+'回']];
   const yk=Object.entries(gS.yaku).sort((a,b)=>b[1]-a[1]);
   e.innerHTML='<h3>リザルト</h3><table>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>'+(yk.length?'<div class="ykc">'+yk.map(([n,c])=>'<span>'+n+(c>1?' ×'+c:'')+'</span>').join('')+'</div>':'<p>役はつきませんでした</p>')+
-   '<div class="rkl">段位 <b>'+RANKS[rk][0]+'</b>'+(nx?'　次の「'+nx[0]+'」まで '+Math.max(0,nx[1]-S.total).toLocaleString()+'点':'')+'</div><div class="bar"><i style="width:'+prog*100+'%"></i></div><div id="resRank"></div>';e.hidden=false}
+   '<div class="rkl">段位 <b>'+RANKS[rk][0]+'</b>'+(nx?'　次の「'+nx[0]+'」まで '+Math.max(0,nx[1]-S.total).toLocaleString()+'点':'')+'</div><div class="bar"><i style="width:'+prog*100+'%"></i></div><div id="resRank"></div><div id="resAi" hidden></div>';e.hidden=false}
 $('go').onclick=()=>{if(VS&&VS.code){if(VS.isHost&&!VS.started)vsStartGame();return}$('vsRes').hidden=true;start()};
 let hmT=0;$('home').onclick=()=>{const b=$('home');if(state==='title'||VS)return;if(tutOn)return tutEnd(false);if(state==='over')return goTitle();
   if(Date.now()-hmT<2500){hmT=0;b.classList.remove('warn');b.textContent='◀ トップ';goTitle()}else{hmT=Date.now();b.classList.add('warn');b.textContent='もう一度';setTimeout(()=>{if(Date.now()-hmT>=2400){b.classList.remove('warn');b.textContent='◀ トップ'}},2500)}};
@@ -1291,6 +1295,17 @@ async function acDo(kind){if(acBusy)return;const id=($('acId').value||'').trim()
 $('hb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='acIn')acDo('signInWithPassword');else if(b.id==='acReg')acDo('signUp');else if(b.id==='acSv'){acPush();acView()}else if(b.id==='acOut'){acOut();acView();pop('ログアウトしました','')}});
 $('hb').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='acPw'||e.target.id==='acId'))acDo('signInWithPassword')});
+// ---- Claudeのひとこと（Cloudflare Worker 経由。meta rakupai-claude が空なら何もしない）----
+const AI_URL=QS.get('ai')||(document.querySelector('meta[name="rakupai-claude"]')||{}).content||'';
+let aiSeq=0;
+async function aiComment(nb,rk){if(!AI_URL)return;const e=$('resAi');if(!e)return;const my=++aiSeq,H='<small>Claudeのひとこと</small>';
+  e.className='ai';e.innerHTML=H+'考え中…';e.hidden=false;
+  const stats={score,best:S.best,newBest:!!nb,placed,tiles:gS.tiles,ments:gS.ments,tsumo:clears,maxCombo:gS.maxCombo,maxHit:gS.maxHit,yakuman:gS.ym,rank:RANKS[rk][0],yaku:Object.entries(gS.yaku).sort((a,b)=>b[1]-a[1]).slice(0,20)};
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000);
+  try{const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'result',stats}),signal:ac.signal});
+    const j=await r.json().catch(()=>({}));if(my!==aiSeq)return;
+    e.innerHTML=H+(r.ok&&j.text?escH(j.text):r.status===429?'混み合っています。少し待ってからどうぞ':'今回はお休みです')}
+  catch(_){if(my===aiSeq)e.innerHTML=H+'つながりませんでした'}finally{clearTimeout(to)}}
 // ---- チュートリアル ----
 let tutI=0,tutTk=0,tutOk=false;
 const tI=a=>'<div class="ex">'+a.map(g=>'<div>'+g.map(id=>img(id)).join('')+'</div>').join('')+'</div>';
