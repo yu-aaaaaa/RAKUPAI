@@ -1,0 +1,18 @@
+# ラクパイ ⇔ Claude の中継（Cloudflare Worker）
+# APIキーはここに書かない。`npx wrangler secret put ANTHROPIC_API_KEY` で登録する
+name = "rakupai-claude"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# 呼び出してよいページ（カンマ区切り）。GitHub Pages のほか、テスト用のURLを足せる
+ALLOWED_ORIGINS = "https://yu-aaaaaa.github.io"
+# 使うモデル（安い Haiku が既定。変えるならここ）
+MODEL = "claude-haiku-5-5"
+
+# 1人（IPアドレス）あたり 60秒に10回まで
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
